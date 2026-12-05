@@ -18,13 +18,40 @@ cp .env.example .env
 # edit .env and set DEEPSEEK_API_KEY=...
 ```
 
-Run the app:
+Run the app (FastAPI serves the prebuilt React UI):
+
+```bash
+uvicorn api.main:app --host 0.0.0.0 --port 8000
+```
+
+Open http://localhost:8000.
+
+If `frontend/dist` is missing, build it once:
+
+```bash
+cd frontend
+npm install
+npm run build
+```
+
+For frontend development with hot reload, run the API and Vite separately:
+
+```bash
+# terminal 1
+uvicorn api.main:app --reload --port 8000
+
+# terminal 2
+cd frontend
+npm install
+npm run dev
+# http://localhost:5173 (Vite proxies /api to :8000)
+```
+
+The older Streamlit UI is still available as a fallback:
 
 ```bash
 streamlit run app/streamlit_app.py
 ```
-
-Open http://localhost:8501. The first question is best kept concrete, e.g. `brass cable gland pg16` or `8 way distribution board`.
 
 Run the eval:
 
@@ -41,11 +68,13 @@ python -m pytest -q
 ## Architecture
 
 ```
+api/            FastAPI bridge: /api/chat, /api/health, serves frontend/dist
+frontend/       React + Vite + Tailwind UI (shadcn-style components)
 agent/          create_agent graph, system prompt, model middleware
 state/          AgentState + add_shortlist_items reducer
 tools/          search_products, get_product_details, add_to_shortlist, view_shortlist
 services/       CatalogService wrapper, embeddings, hybrid scoring, output budget
-app/            settings + Streamlit chat UI
+app/            settings + Streamlit fallback UI
 eval/           queries.json (supplied) + run_eval.py + results
 catalog/        supplied backend (read-only)
 data/           supplied products.json (read-only)

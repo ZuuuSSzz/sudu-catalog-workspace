@@ -6,8 +6,10 @@ Generated transcripts from the live model: [`demo/transcripts.md`](demo/transcri
 
 ```bash
 source .venv/bin/activate
-streamlit run app/streamlit_app.py
+uvicorn api.main:app --host 0.0.0.0 --port 8000
 ```
+
+Open http://localhost:8000. (The Streamlit fallback is `streamlit run app/streamlit_app.py`.)
 
 ## 1. Ambiguous search → clarification → selection
 

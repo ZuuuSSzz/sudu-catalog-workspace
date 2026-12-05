@@ -25,6 +25,19 @@ def test_search_selects_one_product_and_updates_state():
     assert result.update["selected_product"]["id"] == "P-0011"
 
 
+def test_search_clears_stale_selection_on_clarification():
+    result = run_async(
+        search_products.coroutine(
+            query="cable gland pg16",
+            state={"selected_product": {"id": "P-0018"}},
+            tool_call_id="t10",
+        )
+    )
+    payload = json.loads(result.update["messages"][0].content)
+    assert payload["status"] == "needs_clarification"
+    assert result.update["selected_product"] is None
+
+
 def test_details_not_found_is_graceful():
     result = get_product_details.func(product_id="P-9999", state={}, tool_call_id="t3")
     payload = json.loads(result.update["messages"][0].content)

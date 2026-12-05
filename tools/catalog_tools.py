@@ -69,6 +69,10 @@ async def search_products(
         update["selected_product"] = compact_product(
             decision.hits[0].product, include_description=True, max_description=400
         )
+    else:
+        # A new search that needs clarification or finds nothing invalidates the
+        # previous selection; otherwise the sidebar shows a stale product.
+        update["selected_product"] = None
     return Command(update=update)
 
 

@@ -1,0 +1,136 @@
+"""FastAPI bridge between the React UI and the catalog agent."""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from agent import build_agent  # noqa: E402
+from app.config import settings  # noqa: E402
+
+app = FastAPI(title="Sudu Product Catalog Assistant", version="0.1.0")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:8000",
+        "http://127.0.0.1:8000",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+_agent = None
+
+
+def get_agent():
+    global _agent
+    if _agent is None:
+        _agent = build_agent()
+    return _agent
+
+
+class ChatRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=4000)
+    thread_id: str = Field(default="default", min_length=1, max_length=120)
+
+
+class ChatResponse(BaseModel):
+    reply: str
+    status: Optional[str] = None
+    results: List[Dict[str, Any]] = []
+    selected_product: Optional[Dict[str, Any]] = None
+    shortlist: List[Dict[str, Any]] = []
+
+
+def _latest_tool_payload(messages: List[Any]) -> Dict[str, Any]:
+    last_human = -1
+    for index, message in enumerate(messages):
+        if getattr(message, "type", "") == "human":
+            last_human = index
+    for message in reversed(messages[last_human + 1 :]):
+        if getattr(message, "type", "") != "tool":
+            continue
+        content = getattr(message, "content", "")
+        if not isinstance(content, str):
+            continue
+        try:
+            payload = json.loads(content)
+        except Exception:
+            continue
+        if isinstance(payload, dict) and "status" in payload:
+            return payload
+    return {}
+
+
+@app.get("/api/health")
+async def health() -> Dict[str, str]:
+    return {"status": "ok", "model": settings.deepseek_model}
+
+
+@app.post("/api/chat", response_model=ChatResponse)
+async def chat(request: ChatRequest) -> ChatResponse:
+    try:
+        agent = get_agent()
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+    config = {"configurable": {"thread_id": request.thread_id}}
+    try:
+        result = await agent.ainvoke(
+            {"messages": [{"role": "user", "content": request.message}]},
+            config=config,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Model call failed: {exc}") from exc
+
+    messages = result.get("messages", [])
+    reply = ""
+    for message in reversed(messages):
+        if getattr(message, "type", "") == "ai" and getattr(message, "content", None):
+            reply = str(message.content)
+            break
+    if not reply:
+        reply = "I could not produce a response. Please try again."
+
+    payload = _latest_tool_payload(messages)
+    state = agent.get_state(config).values or {}
+    shortlist = state.get("shortlist") or []
+    if isinstance(shortlist, dict):
+        shortlist = shortlist.get("items") or []
+
+    return ChatResponse(
+        reply=reply,
+        status=payload.get("status"),
+        results=payload.get("results") or [],
+        selected_product=state.get("selected_product"),
+        shortlist=shortlist,
+    )
+
+
+DIST = ROOT / "frontend" / "dist"
+if DIST.exists():
+    assets = DIST / "assets"
+    if assets.exists():
+        app.mount("/assets", StaticFiles(directory=assets), name="assets")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    async def spa(full_path: str):
+        candidate = (DIST / full_path).resolve()
+        if candidate.is_file() and str(candidate).startswith(str(DIST)):
+            return FileResponse(candidate)
+        return FileResponse(DIST / "index.html")

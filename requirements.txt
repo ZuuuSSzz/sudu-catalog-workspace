@@ -4,5 +4,7 @@ langgraph-prebuilt==1.0.8
 langchain-deepseek==1.2.1
 sentence-transformers==6.3.0
 streamlit==1.68.0
+fastapi==0.165.2
+uvicorn[standard]==0.55.0
 python-dotenv==1.2.4
 pytest==9.2.0

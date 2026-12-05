@@ -1,0 +1,132 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-[#f3f5f9] text-slate-900 antialiased;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}
+
+::selection {
+  background: #99f6e4;
+  color: #0f172a;
+}
+
+.gradient-text {
+  background: linear-gradient(115deg, #0b1220 0%, #0f766e 58%, #0284c7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-grid {
+  background-image:
+    radial-gradient(circle at 18% 20%, rgba(20, 184, 166, 0.14), transparent 38%),
+    radial-gradient(circle at 82% 10%, rgba(2, 132, 199, 0.12), transparent 34%),
+    linear-gradient(rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+  background-size: auto, auto, 32px 32px, 32px 32px;
+}
+
+.sidebar-texture {
+  background:
+    radial-gradient(circle at 20% 0%, rgba(20, 184, 166, 0.16), transparent 32%),
+    radial-gradient(circle at 100% 100%, rgba(2, 132, 199, 0.1), transparent 35%),
+    #0b1220;
+}
+
+.prose-chat {
+  @apply text-[15px] leading-7 text-slate-700;
+}
+
+.prose-chat p {
+  @apply mb-3;
+}
+
+.prose-chat p:last-child {
+  @apply mb-0;
+}
+
+.prose-chat strong {
+  @apply font-semibold text-slate-900;
+}
+
+.prose-chat ul,
+.prose-chat ol {
+  @apply mb-3 ml-5 space-y-1;
+}
+
+.prose-chat ul {
+  @apply list-disc;
+}
+
+.prose-chat ol {
+  @apply list-decimal;
+}
+
+.prose-chat li {
+  @apply pl-1;
+}
+
+.prose-chat code {
+  @apply rounded bg-slate-100 px-1.5 py-0.5 text-[13px] text-slate-800;
+}
+
+.prose-chat a {
+  @apply text-teal-700 underline underline-offset-2;
+}
+
+.prose-chat h1,
+.prose-chat h2,
+.prose-chat h3 {
+  @apply mb-2 mt-4 font-semibold text-slate-900;
+}
+
+.prose-chat h1 {
+  @apply text-lg;
+}
+
+.prose-chat h2 {
+  @apply text-base;
+}
+
+.prose-chat h3 {
+  @apply text-sm;
+}
+
+.composer-shadow {
+  box-shadow: 0 18px 50px -28px rgba(15, 23, 42, 0.45);
+}
+
+.option-chip {
+  @apply rounded-xl border border-slate-200 bg-white px-3 py-2 text-left text-sm text-slate-700 transition hover:-translate-y-0.5 hover:border-teal-300 hover:bg-teal-50/40 hover:text-slate-900 hover:shadow-sm;
+}
+
+.message-enter {
+  animation: fade-up 0.35s ease-out both;
+}
