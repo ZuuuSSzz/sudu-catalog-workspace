@@ -4,7 +4,7 @@
 
 **User:** cable gland pg16
 
-**Assistant:** I found several possible matches for "cable gland PG16". Which one do you mean?
+**Assistant:** I found several possible matches for 'cable gland PG16'. Which one do you mean?
 
 1. Cable Gland PG16 (P-0017, CBL-GLD-PG16) — MYR 1.3 per PCS
 2. Cable Gland PG16 (P-0018, CBL-GLD-PG16-BR) — MYR 1.55 per PCS
@@ -16,7 +16,7 @@ Reply with the number or the product name.
 
 **User:** 2
 
-**Assistant:** Got it — **Cable Gland PG16 (Brass)** — CBL-GLD-PG16-BR, MYR 1.55 per PCS, 350 in stock (nickel-plated brass, PG16 thread, IP68).
+**Assistant:** Cable Gland PG16 (P-0018, CBL-GLD-PG16-BR) — brass, nickel plated, IP68, MYR 1.55 per PCS, 350 in stock.
 
 How many would you like?
 
@@ -47,14 +47,14 @@ How many would you like?
 - **Cable Gland PG16 (nylon)** — CBL-GLD-PG16 — 5 PCS × MYR 1.30 = MYR 6.50
 - **Cable Gland PG16 (brass, nickel plated)** — CBL-GLD-PG16-BR — 3 PCS × MYR 1.55 = MYR 4.65
 
-Total: **MYR 11.15** for 8 pieces. Both are in stock (700 and 350 respectively).
+Total: **MYR 11.15** for 8 pieces. Both are IP68 rated. Anything else to add?
 
 **User:** show my shortlist
 
 **Assistant:** Your shortlist:
 
-- **Cable Gland PG16** (CBL-GLD-PG16) — 5 PCS × MYR 1.30 = MYR 6.50
-- **Cable Gland PG16 brass** (CBL-GLD-PG16-BR) — 3 PCS × MYR 1.55 = MYR 4.65
+- **Cable Gland PG16** — CBL-GLD-PG16 — 5 PCS × MYR 1.30 = MYR 6.50
+- **Cable Gland PG16 (brass)** — CBL-GLD-PG16-BR — 3 PCS × MYR 1.55 = MYR 4.65
 
 **2 lines, 8 units — total MYR 11.15**
 
@@ -91,4 +91,4 @@ Total: **MYR 11.15** for 8 pieces. Both are in stock (700 and 350 respectively).
 
 **Assistant:** I can't add that — P-9999 isn't a product ID from our catalog, and I can only add items that come back from a search.
 
-What are you looking for? Give me a product name or category (e.g. "PVC conduit 20mm", "13A socket", "circuit breaker") and I'll find the right item for you.
+What are you looking for? Give me a product name or category (e.g. "PVC conduit 20mm", "13A socket outlet") and I'll find the right item for you.

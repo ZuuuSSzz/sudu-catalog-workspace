@@ -139,6 +139,7 @@ def add_to_shortlist(
     selected product) and a positive quantity. Quantities for an existing id are
     summed by the shortlist reducer. Set replace=True to clear and reset the
     shortlist first; an empty items list with replace=True clears it.
+    Never pass zero or a negative quantity; ask the user to confirm instead.
     """
     allowed = {str(pid) for pid in (state.get("last_search_ids") or [])}
     selected = state.get("selected_product") or {}
