@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import html
 import re
 import uuid
 from typing import Any, Dict, List
@@ -31,8 +32,9 @@ st.markdown(
       .hero h1 { margin: 0 0 .25rem 0; font-size: 1.55rem; }
       .hero p { margin: 0; opacity: .85; font-size: .93rem; }
       .product-card {
-        border: 1px solid rgba(148,163,184,.35); border-radius: 12px;
-        padding: .8rem .9rem; margin: .35rem 0; background: rgba(15,23,42,.04);
+        border: 1px solid rgba(148,163,184,.35); border-left: 4px solid #0f766e;
+        border-radius: 12px; padding: .8rem .9rem; margin: .35rem 0;
+        background: rgba(15,23,42,.04);
       }
       .product-card .name { font-weight: 700; font-size: 1rem; }
       .product-card .meta { opacity: .75; font-size: .82rem; }
@@ -41,6 +43,12 @@ st.markdown(
         background: rgba(13,148,136,.15); color: #0f766e; font-size: .75rem;
         font-weight: 600; margin-right: .3rem;
       }
+      .welcome {
+        border: 1px dashed rgba(148,163,184,.55); border-radius: 14px;
+        padding: 1rem 1.2rem; margin: .4rem 0 1rem 0;
+      }
+      .welcome h3 { margin: 0 0 .35rem 0; font-size: 1.05rem; }
+      .welcome p { margin: 0; opacity: .8; font-size: .9rem; }
     </style>
     """,
     unsafe_allow_html=True,
@@ -57,9 +65,9 @@ st.markdown(
 )
 
 
-@st.cache_resource(show_spinner=False)
-def get_agent():
-    return build_agent()
+def set_prompt(prompt: str) -> None:
+    st.session_state.pending = prompt
+    st.rerun()
 
 
 def new_thread() -> str:
@@ -72,9 +80,13 @@ if "messages" not in st.session_state:
     st.session_state.messages: List[Dict[str, str]] = []
 if "pending" not in st.session_state:
     st.session_state.pending = None
+if "event_loop" not in st.session_state or st.session_state.event_loop.is_closed():
+    st.session_state.event_loop = asyncio.new_event_loop()
 
 try:
-    agent = get_agent()
+    if "agent" not in st.session_state:
+        st.session_state.agent = build_agent()
+    agent = st.session_state.agent
 except Exception as exc:  # no key or model setup problem
     st.error(str(exc))
     st.info(
@@ -94,7 +106,9 @@ def snapshot() -> Dict[str, Any]:
 
 
 def run_turn(prompt: str) -> str:
-    result = asyncio.run(
+    # A persistent loop avoids binding the DeepSeek async client to a loop
+    # that asyncio.run() closes after each turn.
+    result = st.session_state.event_loop.run_until_complete(
         agent.ainvoke({"messages": [{"role": "user", "content": prompt}]}, config=config)
     )
     messages = result.get("messages", [])
@@ -113,15 +127,20 @@ def render_product(product: Dict[str, Any] | None) -> None:
     price_text = "Price on request" if price is None else f"{product.get('currency', 'MYR')} {price:g}"
     stock = product.get("stock")
     stock_text = "unknown" if stock is None else f"{stock:,}"
+    stock_color = "#b91c1c" if stock == 0 else "#0f766e"
+    name = html.escape(str(product.get("name") or ""))
+    code = html.escape(str(product.get("code") or ""))
+    pid = html.escape(str(product.get("id") or ""))
+    uom = html.escape(str(product.get("uom") or "unit"))
     st.markdown(
         f"""
         <div class="product-card">
-          <div class="name">{product.get('name')}</div>
-          <div class="meta">{product.get('id')} · {product.get('code')}</div>
+          <div class="name">{name}</div>
+          <div class="meta">{pid} · {code}</div>
           <div style="margin-top:.35rem">
             <span class="pill">{price_text}</span>
-            <span class="pill">per {product.get('uom', 'unit')}</span>
-            <span class="pill">stock {stock_text}</span>
+            <span class="pill">per {uom}</span>
+            <span class="pill" style="color:{stock_color};background:rgba(15,118,110,.10)">stock {stock_text}</span>
           </div>
         </div>
         """,
@@ -150,7 +169,7 @@ def render_shortlist(items: List[Dict[str, Any]]) -> None:
                 "Line total (MYR)": round(line_total, 2) if line_total is not None else "—",
             }
         )
-    st.dataframe(rows, use_container_width=True, hide_index=True)
+    st.dataframe(rows, width="stretch", hide_index=True)
     st.markdown(f"**Total: MYR {total:,.2f}**")
 
 
@@ -165,18 +184,39 @@ with st.sidebar:
     st.subheader("Shortlist")
     render_shortlist(shortlist)
     st.divider()
-    if st.button("Clear shortlist", use_container_width=True):
+    if st.button("Clear shortlist", width="stretch"):
         st.session_state.pending = "clear the shortlist"
         st.rerun()
-    if st.button("New conversation", use_container_width=True):
+    if st.button("New conversation", width="stretch"):
         st.session_state.thread_id = new_thread()
         st.session_state.messages = []
         st.session_state.pending = None
         st.rerun()
+    st.divider()
+    st.subheader("Demo shortcuts")
+    if st.button("Ambiguous: cable gland", width="stretch"):
+        set_prompt("cable gland pg16")
+    if st.button("Show shortlist", width="stretch"):
+        set_prompt("show my shortlist")
+    if st.button("No-results case", width="stretch"):
+        set_prompt("I need a flux capacitor")
     st.caption(f"Model: {settings.deepseek_model} · embeddings: {settings.embedding_model}")
 
+if not st.session_state.messages:
+    st.markdown(
+        """
+        <div class="welcome">
+          <h3>Ask in plain language</h3>
+          <p>Try “brass cable gland pg16”, “8 way distribution board”, or “add 5 of the nylon one
+          and 3 of the brass one”. Ambiguous searches return numbered choices; pick one to continue.</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
 for index, message in enumerate(st.session_state.messages):
-    with st.chat_message(message["role"]):
+    avatar = "🛒" if message["role"] == "assistant" else "🧑"
+    with st.chat_message(message["role"], avatar=avatar):
         st.markdown(message["content"])
         if message["role"] == "assistant" and index == len(st.session_state.messages) - 1:
             options = re.findall(r"^\s*(\d+)\.\s+(.+)$", message["content"], flags=re.MULTILINE)
@@ -186,7 +226,7 @@ for index, message in enumerate(st.session_state.messages):
                     if columns[position % len(columns)].button(
                         f"{number}. {label[:38]}",
                         key=f"option-{number}-{label[:20]}",
-                        use_container_width=True,
+                        width="stretch",
                     ):
                         st.session_state.pending = number
                         st.rerun()

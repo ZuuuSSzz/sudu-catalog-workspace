@@ -117,6 +117,8 @@ See [`DEMO.md`](DEMO.md) for the three recordings required by the brief:
 2. shortlist across turns, with quantities merged
 3. one error case handled gracefully
 
+Live transcripts from the DeepSeek run are in [`demo/transcripts.md`](demo/transcripts.md); regenerate them with `python scripts/demo_transcripts.py`.
+
 ## Output budget
 
 Search results omit descriptions and keep only `id`, `code`, `name`, `category`, `price`, `currency`, `uom`, `stock` — enough to choose a product. Product details include a truncated description (700 chars). The worst catalog row, P-0061, is 3,808 bytes on its own, so this is necessary rather than cosmetic.

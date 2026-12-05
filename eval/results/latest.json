@@ -1,5 +1,5 @@
 {
-  "timestamp": "20261205T152446Z",
+  "timestamp": "20261205T153430Z",
   "before": "v2_aliases_before",
   "after": "v3_tuned_after",
   "change": "lower the both-strategy semantic floor from 0.30 to 0.25",

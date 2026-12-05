@@ -2,6 +2,8 @@
 
 Record three short sessions against the Streamlit app. Each session starts from **New conversation** so the shortlist and clarification state are clean.
 
+Generated transcripts from the live model: [`demo/transcripts.md`](demo/transcripts.md) (rerun with `python scripts/demo_transcripts.py`).
+
 ```bash
 source .venv/bin/activate
 streamlit run app/streamlit_app.py
@@ -26,15 +28,13 @@ Continue from the same conversation or start a new one with:
 
 > cable gland pg16
 
-Then:
+Then select the nylon row:
 
-> the nylon one, add 5
+> 1
 
-Expected: P-0017 is selected and added with quantity 5.
+Then add both in one turn:
 
-Then:
-
-> add 3 of the brass one too
+> add 5 of the nylon one and 3 of the brass one
 
 Expected: one `add_to_shortlist` call carries both items (the batch bonus); the reducer merges them with the existing lines. The sidebar shows:
 
