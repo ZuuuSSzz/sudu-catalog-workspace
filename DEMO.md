@@ -11,18 +11,20 @@ uvicorn api.main:app --host 0.0.0.0 --port 8000
 
 Open http://localhost:8000. (The Streamlit fallback is `streamlit run app/streamlit_app.py`.)
 
+The app opens on the **Catalog** tab; the assistant chat is the right-hand panel. Agent results switch the Catalog tab to the focused match set, and the Shortlist tab shows the reducer-merged lines.
+
 ## 1. Ambiguous search → clarification → selection
 
-Type:
+In the chat panel, type:
 
 > cable gland pg16
 
 Expected behaviour:
 
-- `search_products` returns `needs_clarification` with the two `Cable Gland PG16` rows (P-0017 nylon, P-0018 brass) plus the next candidates.
-- The assistant presents the tool's numbered question without inventing a different question.
-- Type `2` (or `the brass one`).
-- The assistant calls `get_product_details` for P-0018 and confirms the brass gland, price MYR 1.55, unit PCS.
+- `search_products` returns `needs_clarification`; the Catalog tab switches to the five matches and shows the "Agent view" banner.
+- The assistant presents the tool's numbered choices in the chat, without inventing a different question.
+- Click the **Cable Gland PG16 (P-0018, brass)** card in the catalog (or choose `2` in chat).
+- The assistant calls `get_product_details` for P-0018 and confirms the brass gland, price MYR 1.55, unit PCS; the catalog card gets the selected ring.
 
 ## 2. State across turns + merged quantities + batch bonus
 
@@ -42,14 +44,12 @@ Then add both in one batch turn, with 2 more of the existing nylon id:
 
 > add 3 of the brass one and 2 more of the nylon one
 
-Expected: one `add_to_shortlist` call carries both items (the batch bonus); the reducer merges the 2 extra nylon units with the existing 5, and adds the brass line. The sidebar shows:
+Expected: one `add_to_shortlist` call carries both items (the batch bonus); the reducer merges the 2 extra nylon units with the existing 5, and adds the brass line. The **Shortlist** tab shows:
 
 - Cable Gland PG16 (P-0017) — qty 7
 - Cable Gland PG16 (P-0018) — qty 3
 
-Then:
-
-> show my shortlist
+Then click the **Shortlist** tab.
 
 Expected: two product lines, 10 units, and a computed MYR total (P-0017: 7 × 1.30; P-0018: 3 × 1.55 = MYR 13.75).
 

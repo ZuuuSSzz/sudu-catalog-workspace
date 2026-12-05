@@ -87,6 +87,12 @@ Design choices required by the brief:
 - one custom reducer (`add_shortlist_items`), one model-call middleware (`ModelCallLogger`), one genuinely async tool (`search_products` uses `asyncio.to_thread` for the embedding search)
 - every tool result is clamped to 2,000 characters
 
+## UI: catalog first
+
+The React UI opens on a browseable **Catalog** tab rather than a chat window. The assistant sits in a right-hand panel; when it returns matches, the Catalog tab switches to that focused result set and highlights the selected product. The **Shortlist** tab shows the reducer-merged quantities and total.
+
+The supplied dataset has no image URLs, so product cards use category illustrations and colour coding rather than pretending to show real product photos. The UI says this explicitly. Details open in a dialog with the full description, SKU copy, price and stock.
+
 ## Tools
 
 | Tool | Purpose | State |

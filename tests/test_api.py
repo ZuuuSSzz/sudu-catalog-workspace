@@ -13,6 +13,14 @@ def test_health():
     assert body["model"]
 
 
+def test_product_catalog_endpoint():
+    response = client.get("/api/products")
+    assert response.status_code == 200
+    products = response.json()["products"]
+    assert len(products) == 63
+    assert {product["category"] for product in products}.__len__() == 10
+
+
 def test_product_details_endpoint():
     response = client.get("/api/products/P-0018")
     assert response.status_code == 200

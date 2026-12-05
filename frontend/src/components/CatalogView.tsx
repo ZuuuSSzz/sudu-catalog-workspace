@@ -1,0 +1,203 @@
+import { useMemo, useState } from "react";
+import { PackageSearch, Search, SlidersHorizontal, X } from "lucide-react";
+import type { Product } from "../types";
+import { cn } from "../lib/utils";
+import { Badge } from "./ui/badge";
+import { CatalogCard } from "./CatalogCard";
+
+export interface CatalogFocus {
+  ids: string[];
+  query: string;
+}
+
+interface CatalogViewProps {
+  products: Product[];
+  loading: boolean;
+  focus: CatalogFocus | null;
+  selected: Product | null;
+  onDetails: (product: Product) => void;
+  onClearFocus: () => void;
+}
+
+export function CatalogView({
+  products,
+  loading,
+  focus,
+  selected,
+  onDetails,
+  onClearFocus,
+}: CatalogViewProps) {
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("All");
+  const [sort, setSort] = useState("relevance");
+  const [inStock, setInStock] = useState(false);
+
+  const categories = useMemo(
+    () => ["All", ...Array.from(new Set(products.map((p) => p.category))).sort()],
+    [products]
+  );
+
+  const rows = useMemo(() => {
+    let result = focus ? products.filter((p) => focus.ids.includes(p.id)) : [...products];
+    if (query.trim()) {
+      const q = query.toLowerCase();
+      result = result.filter((p) =>
+        `${p.name} ${p.code} ${p.category} ${p.id}`.toLowerCase().includes(q)
+      );
+    }
+    if (category !== "All") result = result.filter((p) => p.category === category);
+    if (inStock) result = result.filter((p) => p.stock !== null && p.stock > 0);
+    if (focus) {
+      const order = new Map(focus.ids.map((id, index) => [id, index]));
+      result.sort((a, b) => (order.get(a.id) ?? 99) - (order.get(b.id) ?? 99));
+    } else if (sort === "price-asc") {
+      result.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
+    } else if (sort === "price-desc") {
+      result.sort((a, b) => (b.price ?? -Infinity) - (a.price ?? -Infinity));
+    } else if (sort === "name") {
+      result.sort((a, b) => a.name.localeCompare(b.name));
+    }
+    return result;
+  }, [products, focus, query, category, inStock, sort]);
+
+  function changeQuery(value: string) {
+    setQuery(value);
+    if (focus) onClearFocus();
+  }
+
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="border-b border-slate-200/70 bg-white/70 px-4 py-5 backdrop-blur-xl lg:px-8">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2">
+              <h1 className="text-xl font-semibold tracking-tight text-slate-900">Product catalog</h1>
+              <Badge variant="secondary">{products.length || 63} products</Badge>
+              <Badge variant="outline">{categories.length - 1} categories</Badge>
+            </div>
+            <p className="mt-1 text-xs text-slate-500">
+              Browse first, ask later. Category visuals stand in for photos the dataset does not include.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600">
+              <input
+                type="checkbox"
+                checked={inStock}
+                onChange={(event) => setInStock(event.target.checked)}
+                className="h-3.5 w-3.5 accent-teal-600"
+              />
+              In stock
+            </label>
+            <div className="relative">
+              <SlidersHorizontal className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
+              <select
+                value={sort}
+                onChange={(event) => setSort(event.target.value)}
+                className="h-9 rounded-xl border border-slate-200 bg-white pl-7 pr-2 text-xs font-medium text-slate-600 outline-none focus:border-teal-300"
+              >
+                <option value="relevance">Catalog order</option>
+                <option value="price-asc">Price: low first</option>
+                <option value="price-desc">Price: high first</option>
+                <option value="name">Name A–Z</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-4 flex flex-col gap-3 xl:flex-row xl:items-center">
+          <div className="relative min-w-0 flex-1">
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+            <input
+              value={query}
+              onChange={(event) => changeQuery(event.target.value)}
+              placeholder="Filter by name, SKU, or category…"
+              className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-teal-300 focus:ring-4 focus:ring-teal-500/10"
+            />
+          </div>
+          <div className="flex gap-1.5 overflow-x-auto pb-1 xl:max-w-[55%]">
+            {categories.map((item) => (
+              <button
+                key={item}
+                type="button"
+                onClick={() => setCategory(item)}
+                className={cn(
+                  "shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium transition",
+                  category === item
+                    ? "border-slate-900 bg-slate-900 text-white"
+                    : "border-slate-200 bg-white text-slate-600 hover:border-teal-300 hover:text-teal-700"
+                )}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 lg:px-8">
+        {focus && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-teal-200 bg-teal-50/70 px-4 py-3">
+            <p className="text-xs text-teal-800">
+              <span className="font-semibold">Agent view</span> · {focus.ids.length} matches for{" "}
+              <span className="font-medium">“{focus.query}”</span>
+            </p>
+            <button
+              type="button"
+              onClick={onClearFocus}
+              className="flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-teal-700 hover:bg-teal-100"
+            >
+              <X className="h-3 w-3" /> Back to full catalog
+            </button>
+          </div>
+        )}
+
+        <div className="mb-3 flex items-center justify-between">
+          <p className="text-xs text-slate-500">
+            Showing <span className="font-semibold text-slate-800">{rows.length}</span> of {products.length}
+          </p>
+          {(query || category !== "All" || inStock) && (
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
+                setCategory("All");
+                setInStock(false);
+              }}
+              className="text-[11px] font-medium text-slate-400 hover:text-slate-700"
+            >
+              Clear filters
+            </button>
+          )}
+        </div>
+
+        {loading ? (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+            {Array.from({ length: 8 }).map((_, index) => (
+              <div key={index} className="h-64 animate-pulse rounded-2xl border border-slate-200 bg-white" />
+            ))}
+          </div>
+        ) : rows.length ? (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+            {rows.map((product) => (
+              <CatalogCard
+                key={product.id}
+                product={product}
+                selected={selected?.id === product.id}
+                onDetails={() => onDetails(product)}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white/60 px-6 py-16 text-center">
+            <PackageSearch className="h-8 w-8 text-slate-300" />
+            <p className="mt-3 text-sm font-semibold text-slate-800">No products match those filters</p>
+            <p className="mt-1 max-w-sm text-xs leading-5 text-slate-500">
+              Clear the filters, or ask the agent in the chat panel to search by a trade term.
+            </p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

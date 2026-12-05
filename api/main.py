@@ -19,7 +19,7 @@ if str(ROOT) not in sys.path:
 
 from agent import build_agent  # noqa: E402
 from app.config import settings  # noqa: E402
-from services.catalog import ProductNotFound  # noqa: E402
+from services.catalog import ProductNotFound, compact_product  # noqa: E402
 from services.runtime import get_repository  # noqa: E402
 
 app = FastAPI(title="Sudu Product Catalog Assistant", version="0.1.0")
@@ -82,6 +82,12 @@ def _latest_tool_payload(messages: List[Any]) -> Dict[str, Any]:
 @app.get("/api/health")
 async def health() -> Dict[str, str]:
     return {"status": "ok", "model": settings.deepseek_model}
+
+
+@app.get("/api/products")
+async def products() -> Dict[str, Any]:
+    rows = [compact_product(row, include_description=False) for row in get_repository().all()]
+    return {"products": rows}
 
 
 @app.get("/api/products/{product_id}")

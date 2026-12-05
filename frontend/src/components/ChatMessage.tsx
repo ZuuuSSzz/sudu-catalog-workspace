@@ -11,6 +11,7 @@ interface ChatMessageProps {
   message: ChatMessageType;
   onOption: (value: string, label?: string) => void;
   onDetails: (product: Product, onUse?: () => void) => void;
+  showResultCards?: boolean;
 }
 
 function cleanBody(content: string) {
@@ -21,7 +22,7 @@ function cleanBody(content: string) {
     .trim();
 }
 
-export function ChatMessage({ message, onOption, onDetails }: ChatMessageProps) {
+export function ChatMessage({ message, onOption, onDetails, showResultCards = true }: ChatMessageProps) {
   const isUser = message.role === "user";
   const results = message.results ?? [];
   const showResults =
@@ -53,7 +54,7 @@ export function ChatMessage({ message, onOption, onDetails }: ChatMessageProps) 
             <ReactMarkdown remarkPlugins={[remarkGfm]}>{cleanBody(message.content)}</ReactMarkdown>
           </div>
 
-          {showResults && (
+          {showResults && showResultCards && (
             <div className="mt-4 space-y-2">
               {message.status === "needs_clarification" && (
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
@@ -87,6 +88,32 @@ export function ChatMessage({ message, onOption, onDetails }: ChatMessageProps) 
                   />
                 ))}
               </div>
+            </div>
+          )}
+
+          {showResults && !showResultCards && message.status === "needs_clarification" && (
+            <div className="mt-3 space-y-1.5">
+              {visibleResults.map((product, index) => (
+                <button
+                  key={product.id}
+                  type="button"
+                  onClick={() => onOption(String(index + 1), product.name)}
+                  className="flex w-full items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-left text-xs transition hover:border-teal-300 hover:bg-teal-50/40"
+                >
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-900 text-[10px] font-semibold text-white">
+                    {index + 1}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate font-medium text-slate-700">
+                    {product.name}
+                  </span>
+                  <span className="shrink-0 text-[10px] text-slate-400">
+                    {product.price !== null ? `${product.currency} ${product.price.toFixed(2)}` : "—"}
+                  </span>
+                </button>
+              ))}
+              <p className="pt-1 text-[10px] text-slate-400">
+                The same matches are highlighted in the catalog tab.
+              </p>
             </div>
           )}
         </div>
