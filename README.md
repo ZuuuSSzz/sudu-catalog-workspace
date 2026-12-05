@@ -97,6 +97,8 @@ The **Shortlist** tab has `−` / `+` quantity controls. They call a small UI-on
 
 When an add succeeds, the UI shows a toast such as “Added to shortlist — 5 × Cable Gland PG16 added” with a **View shortlist** action, and the header cart badge shows the number of lines. The badge is restored from `/api/state` on reload.
 
+Catalog cards also have a direct **Add** button for one unit. It uses the same reducer-backed shortlist state and shows the same toast, so the user does not have to type a chat command just to start a shortlist.
+
 ## Tools
 
 | Tool | Purpose | State |

@@ -1,4 +1,4 @@
-import { Info } from "lucide-react";
+import { Info, Loader2, Plus } from "lucide-react";
 import type { Product } from "../types";
 import { cn, formatMoney, formatStock } from "../lib/utils";
 import { Badge } from "./ui/badge";
@@ -8,9 +8,11 @@ interface CatalogCardProps {
   product: Product;
   selected?: boolean;
   onDetails: () => void;
+  onAdd?: () => void;
+  adding?: boolean;
 }
 
-export function CatalogCard({ product, selected, onDetails }: CatalogCardProps) {
+export function CatalogCard({ product, selected, onDetails, onAdd, adding }: CatalogCardProps) {
   return (
     <article
       className={cn(
@@ -48,13 +50,31 @@ export function CatalogCard({ product, selected, onDetails }: CatalogCardProps) 
             <p className="text-sm font-semibold text-slate-900">{formatMoney(product.price, product.currency)}</p>
             <p className="text-[10px] text-slate-400">per {product.uom}</p>
           </div>
-          <button
-            type="button"
-            onClick={onDetails}
-            className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-[10px] font-semibold text-slate-600 opacity-0 transition group-hover:opacity-100 hover:border-teal-300 hover:text-teal-700"
-          >
-            Details
-          </button>
+          <div className="flex items-center gap-1.5">
+            {onAdd && (
+              <button
+                type="button"
+                onClick={onAdd}
+                disabled={adding}
+                className="flex items-center gap-1 rounded-lg bg-teal-600 px-2.5 py-1.5 text-[10px] font-semibold text-white transition hover:bg-teal-700 disabled:opacity-60"
+                aria-label={`Add ${product.name} to shortlist`}
+              >
+                {adding ? (
+                  <Loader2 className="h-3 w-3 animate-spin" />
+                ) : (
+                  <Plus className="h-3 w-3" />
+                )}
+                Add
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onDetails}
+              className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-[10px] font-semibold text-slate-600 opacity-0 transition group-hover:opacity-100 hover:border-teal-300 hover:text-teal-700"
+            >
+              Details
+            </button>
+          </div>
         </div>
       </div>
     </article>

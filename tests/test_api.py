@@ -68,6 +68,37 @@ def test_state_endpoint():
         api_main._agent = previous
 
 
+def test_shortlist_add_endpoint():
+    previous = api_main._agent
+    agent = build_agent(api_key="sk-test")
+    api_main._agent = agent
+    thread_id = "shortlist-add-test"
+    try:
+        response = client.post(
+            "/api/shortlist/add",
+            json={"thread_id": thread_id, "product_id": "P-0018", "quantity": 1},
+        )
+        assert response.status_code == 200
+        assert response.json()["shortlist"][0]["quantity"] == 1
+        assert response.json()["added_to_shortlist"][0]["added_quantity"] == 1
+
+        response = client.post(
+            "/api/shortlist/add",
+            json={"thread_id": thread_id, "product_id": "P-0018", "quantity": 2},
+        )
+        assert response.status_code == 200
+        assert response.json()["shortlist"][0]["quantity"] == 3
+        assert response.json()["added_to_shortlist"][0]["added_quantity"] == 2
+
+        response = client.post(
+            "/api/shortlist/add",
+            json={"thread_id": thread_id, "product_id": "P-9999", "quantity": 1},
+        )
+        assert response.status_code == 404
+    finally:
+        api_main._agent = previous
+
+
 def test_shortlist_adjust_endpoint():
     previous = api_main._agent
     agent = build_agent(api_key="sk-test")

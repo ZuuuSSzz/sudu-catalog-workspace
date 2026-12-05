@@ -57,6 +57,12 @@ class ShortlistAdjustRequest(BaseModel):
     delta: int = Field(ge=-99, le=99)
 
 
+class ShortlistAddRequest(BaseModel):
+    thread_id: str = Field(min_length=1, max_length=120)
+    product_id: str = Field(min_length=1, max_length=80)
+    quantity: int = Field(default=1, ge=1, le=99)
+
+
 class ChatResponse(BaseModel):
     reply: str
     status: Optional[str] = None
@@ -178,6 +184,51 @@ async def thread_state(thread_id: str = "default") -> Dict[str, Any]:
     return {
         "shortlist": _shortlist_items(state.get("shortlist")),
         "selected_product": state.get("selected_product"),
+    }
+
+
+@app.post("/api/shortlist/add")
+async def add_shortlist(request: ShortlistAddRequest) -> Dict[str, Any]:
+    try:
+        agent = get_agent()
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+    try:
+        row = get_repository().get(request.product_id)
+    except ProductNotFound:
+        raise HTTPException(status_code=404, detail=f"Unknown product {request.product_id}") from None
+
+    entry = compact_product(row, include_description=False)
+    entry["quantity"] = request.quantity
+    config = {"configurable": {"thread_id": request.thread_id}}
+    state = agent.get_state(config).values or {}
+    before_shortlist = _shortlist_items(state.get("shortlist"))
+    merged = [dict(item) for item in before_shortlist]
+    for item in merged:
+        if str(item.get("id")) == str(entry.get("id")):
+            item["quantity"] = int(item.get("quantity", 0) or 0) + request.quantity
+            break
+    else:
+        merged.append(entry)
+
+    agent.update_state(
+        config,
+        {
+            "shortlist": {"action": "replace", "items": merged},
+            "selected_product": entry,
+        },
+    )
+    refreshed = agent.get_state(config).values or {}
+    if isinstance(refreshed.get("shortlist"), dict):
+        # A first write to an empty thread stores the raw channel value; a
+        # second replace normalises it to the reducer's list form.
+        agent.update_state(config, {"shortlist": {"action": "replace", "items": merged}})
+        refreshed = agent.get_state(config).values or {}
+    shortlist = _shortlist_items(refreshed.get("shortlist"))
+    return {
+        "shortlist": shortlist,
+        "selected_product": refreshed.get("selected_product"),
+        "added_to_shortlist": _added_shortlist_lines(before_shortlist, shortlist),
     }
 
 

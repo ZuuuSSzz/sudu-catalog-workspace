@@ -17,6 +17,8 @@ interface CatalogViewProps {
   focus: CatalogFocus | null;
   selected: Product | null;
   onDetails: (product: Product) => void;
+  onAdd?: (product: Product) => void;
+  addingId?: string | null;
   onClearFocus: () => void;
 }
 
@@ -26,6 +28,8 @@ export function CatalogView({
   focus,
   selected,
   onDetails,
+  onAdd,
+  addingId,
   onClearFocus,
 }: CatalogViewProps) {
   const [query, setQuery] = useState("");
@@ -245,6 +249,8 @@ export function CatalogView({
                 product={product}
                 selected={selected?.id === product.id}
                 onDetails={() => onDetails(product)}
+                onAdd={onAdd ? () => onAdd(product) : undefined}
+                adding={addingId === product.id}
               />
             ))}
           </div>

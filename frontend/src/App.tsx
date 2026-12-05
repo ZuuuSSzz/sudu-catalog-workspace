@@ -7,7 +7,13 @@ import {
   Sparkles,
 } from "lucide-react";
 import { cn } from "./lib/utils";
-import type { ChatMessage as ChatMessageType, ChatResponse, Product, ShortlistItem } from "./types";
+import type {
+  AddedShortlistItem,
+  ChatMessage as ChatMessageType,
+  ChatResponse,
+  Product,
+  ShortlistItem,
+} from "./types";
 import { Button } from "./components/ui/button";
 import { CatalogView } from "./components/CatalogView";
 import type { CatalogFocus } from "./components/CatalogView";
@@ -47,6 +53,7 @@ export default function App() {
   const [view, setView] = useState<View>("catalog");
   const [focus, setFocus] = useState<CatalogFocus | null>(null);
   const [adjustingId, setAdjustingId] = useState<string | null>(null);
+  const [addingId, setAddingId] = useState<string | null>(null);
   const [details, setDetails] = useState<{ product: Product; onUse?: () => void } | null>(null);
   const [toast, setToast] = useState<ShortlistToastData | null>(null);
   const [shortlistPulse, setShortlistPulse] = useState(false);
@@ -135,27 +142,7 @@ export default function App() {
       setShortlist(data.shortlist ?? []);
 
       const added = data.added_to_shortlist ?? [];
-      if (added.length) {
-        const units = added.reduce(
-          (sum, item) => sum + (item.added_quantity ?? item.quantity ?? 0),
-          0
-        );
-        const detail =
-          added.length === 1
-            ? `${units} × ${added[0].name} added`
-            : `${added.length} products · ${units} units added`;
-        setToast({
-          title: "Added to shortlist",
-          detail,
-          actionLabel: "View shortlist",
-          onAction: () => {
-            setView("shortlist");
-            setToast(null);
-          },
-        });
-        setShortlistPulse(true);
-        window.setTimeout(() => setShortlistPulse(false), 2600);
-      }
+      if (added.length) notifyShortlistAdded(added);
 
       if (data.results?.length) {
         setFocus({ ids: data.results.map((product) => product.id), query: text });
@@ -178,6 +165,55 @@ export default function App() {
     }
   }
 
+  function notifyShortlistAdded(added: AddedShortlistItem[]) {
+    const units = added.reduce(
+      (sum, item) => sum + (item.added_quantity ?? item.quantity ?? 0),
+      0
+    );
+    const detail =
+      added.length === 1
+        ? `${units} × ${added[0].name} added`
+        : `${added.length} products · ${units} units added`;
+    setToast({
+      title: "Added to shortlist",
+      detail,
+      actionLabel: "View shortlist",
+      onAction: () => {
+        setView("shortlist");
+        setToast(null);
+      },
+    });
+    setShortlistPulse(true);
+    window.setTimeout(() => setShortlistPulse(false), 2600);
+  }
+
+  async function addShortlist(product: Product) {
+    if (addingId) return;
+    setAddingId(product.id);
+    setError(null);
+    try {
+      const response = await fetch("/api/shortlist/add", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ thread_id: threadId, product_id: product.id, quantity: 1 }),
+      });
+      const data = (await response.json()) as {
+        shortlist?: ShortlistItem[];
+        selected_product?: Product | null;
+        added_to_shortlist?: AddedShortlistItem[];
+        detail?: string;
+      };
+      if (!response.ok) throw new Error(data.detail || "Could not add this product.");
+      setShortlist(data.shortlist ?? []);
+      setSelected(data.selected_product ?? product);
+      if (data.added_to_shortlist?.length) notifyShortlistAdded(data.added_to_shortlist);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Could not add this product.");
+    } finally {
+      setAddingId(null);
+    }
+  }
+
   function newChat() {
     setThreadId(newId());
     setMessages([]);
@@ -189,6 +225,7 @@ export default function App() {
     setDetails(null);
     setToast(null);
     setShortlistPulse(false);
+    setAddingId(null);
   }
 
   async function openDetails(product: Product, onUse?: () => void) {
@@ -303,6 +340,8 @@ export default function App() {
               focus={focus}
               selected={selected}
               onDetails={(product) => void openDetails(product, () => useCatalogProduct(product))}
+              onAdd={(product) => void addShortlist(product)}
+              addingId={addingId}
               onClearFocus={() => setFocus(null)}
             />
           )}

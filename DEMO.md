@@ -57,6 +57,8 @@ In the **Shortlist** tab, click `+` on the nylon line and confirm the quantity a
 
 After the add, a toast should appear: “Added to shortlist — 5 × Cable Gland PG16 added” with **View shortlist**. The cart badge in the header should show `1`.
 
+You can also skip chat and click **Add** on any catalog card; it adds one unit, shows the same toast and updates the badge.
+
 ## 3. Error handled gracefully
 
 Start a fresh conversation and type:
