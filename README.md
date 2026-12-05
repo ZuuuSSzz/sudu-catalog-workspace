@@ -95,6 +95,8 @@ The supplied dataset has no image URLs, so product cards use category illustrati
 
 The **Shortlist** tab has `−` / `+` quantity controls. They call a small UI-only endpoint that writes the computed list back through the same shortlist reducer; at quantity zero the line is removed and the total recalculates.
 
+When an add succeeds, the UI shows a toast such as “Added to shortlist — 5 × Cable Gland PG16 added” with a **View shortlist** action, and the header cart badge shows the number of lines. The badge is restored from `/api/state` on reload.
+
 ## Tools
 
 | Tool | Purpose | State |

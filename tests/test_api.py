@@ -2,7 +2,7 @@ from fastapi.testclient import TestClient
 
 import api.main as api_main
 from agent import build_agent
-from api.main import app
+from api.main import app, _added_shortlist_lines
 
 client = TestClient(app)
 
@@ -33,6 +33,39 @@ def test_product_details_endpoint():
 
 def test_product_details_not_found():
     assert client.get("/api/products/P-9999").status_code == 404
+
+
+def test_added_shortlist_lines():
+    before = [{"id": "P-0017", "quantity": 2, "name": "Nylon gland"}]
+    after = [
+        {"id": "P-0017", "quantity": 5, "name": "Nylon gland"},
+        {"id": "P-0018", "quantity": 3, "name": "Brass gland"},
+    ]
+    added = _added_shortlist_lines(before, after)
+    assert [(item["id"], item["added_quantity"]) for item in added] == [
+        ("P-0017", 3),
+        ("P-0018", 3),
+    ]
+    assert _added_shortlist_lines(after, after) == []
+
+
+def test_state_endpoint():
+    previous = api_main._agent
+    agent = build_agent(api_key="sk-test")
+    api_main._agent = agent
+    thread_id = "state-endpoint-test"
+    agent.update_state(
+        {"configurable": {"thread_id": thread_id}},
+        {"shortlist": [{"id": "P-0018", "quantity": 2, "name": "Brass gland"}], "selected_product": "P-0018"},
+    )
+    try:
+        response = client.get(f"/api/state?thread_id={thread_id}")
+        assert response.status_code == 200
+        body = response.json()
+        assert body["shortlist"][0]["quantity"] == 2
+        assert body["selected_product"] == "P-0018"
+    finally:
+        api_main._agent = previous
 
 
 def test_shortlist_adjust_endpoint():

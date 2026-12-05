@@ -14,12 +14,17 @@ export interface ShortlistItem extends Product {
   quantity: number;
 }
 
+export interface AddedShortlistItem extends ShortlistItem {
+  added_quantity: number;
+}
+
 export interface ChatResponse {
   reply: string;
   status: string | null;
   results: Product[];
   selected_product: Product | null;
   shortlist: ShortlistItem[];
+  added_to_shortlist?: AddedShortlistItem[];
 }
 
 export interface ChatMessage {

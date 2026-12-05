@@ -14,6 +14,7 @@ import type { CatalogFocus } from "./components/CatalogView";
 import { ShortlistView } from "./components/ShortlistView";
 import { ChatPanel } from "./components/ChatPanel";
 import { ProductDetailsDialog } from "./components/ProductDetailsDialog";
+import { ShortlistToast, type ShortlistToastData } from "./components/ShortlistToast";
 
 const THREAD_KEY = "sudu_thread_id";
 type View = "catalog" | "shortlist" | "assistant";
@@ -47,10 +48,38 @@ export default function App() {
   const [focus, setFocus] = useState<CatalogFocus | null>(null);
   const [adjustingId, setAdjustingId] = useState<string | null>(null);
   const [details, setDetails] = useState<{ product: Product; onUse?: () => void } | null>(null);
+  const [toast, setToast] = useState<ShortlistToastData | null>(null);
+  const [shortlistPulse, setShortlistPulse] = useState(false);
 
   useEffect(() => {
     localStorage.setItem(THREAD_KEY, threadId);
   }, [threadId]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/state?thread_id=${encodeURIComponent(threadId)}`)
+      .then((response) => {
+        if (!response.ok) throw new Error("Could not load this conversation.");
+        return response.json() as Promise<{ shortlist: ShortlistItem[]; selected_product: Product | null }>;
+      })
+      .then((data) => {
+        if (cancelled) return;
+        setShortlist(data.shortlist ?? []);
+        setSelected(data.selected_product ?? null);
+      })
+      .catch(() => {
+        // A fresh thread has no saved state yet.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [threadId]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(null), 6500);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
 
   useEffect(() => {
     let cancelled = false;
@@ -105,6 +134,29 @@ export default function App() {
       setSelected(data.selected_product ?? null);
       setShortlist(data.shortlist ?? []);
 
+      const added = data.added_to_shortlist ?? [];
+      if (added.length) {
+        const units = added.reduce(
+          (sum, item) => sum + (item.added_quantity ?? item.quantity ?? 0),
+          0
+        );
+        const detail =
+          added.length === 1
+            ? `${units} × ${added[0].name} added`
+            : `${added.length} products · ${units} units added`;
+        setToast({
+          title: "Added to shortlist",
+          detail,
+          actionLabel: "View shortlist",
+          onAction: () => {
+            setView("shortlist");
+            setToast(null);
+          },
+        });
+        setShortlistPulse(true);
+        window.setTimeout(() => setShortlistPulse(false), 2600);
+      }
+
       if (data.results?.length) {
         setFocus({ ids: data.results.map((product) => product.id), query: text });
         setView("catalog");
@@ -135,6 +187,8 @@ export default function App() {
     setFocus(null);
     setView("catalog");
     setDetails(null);
+    setToast(null);
+    setShortlistPulse(false);
   }
 
   async function openDetails(product: Product, onUse?: () => void) {
@@ -180,7 +234,7 @@ export default function App() {
 
   const tabs: { id: View; label: string; icon: typeof LayoutGrid; mobileOnly?: boolean }[] = [
     { id: "catalog", label: "Catalog", icon: LayoutGrid },
-    { id: "shortlist", label: `Shortlist${shortlist.length ? ` (${shortlist.length})` : ""}`, icon: ShoppingCart },
+    { id: "shortlist", label: "Shortlist", icon: ShoppingCart },
     { id: "assistant", label: "Assistant", icon: Sparkles, mobileOnly: true },
   ];
 
@@ -208,11 +262,20 @@ export default function App() {
                   "flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition sm:px-3 sm:text-xs",
                   view === id
                     ? "bg-white text-slate-900 shadow-sm"
-                    : "text-slate-500 hover:text-slate-800",
+                    : id === "shortlist" && shortlistPulse
+                      ? "bg-teal-50 text-teal-800 ring-1 ring-teal-200"
+                      : "text-slate-500 hover:text-slate-800",
                   mobileOnly && "lg:hidden"
                 )}
               >
-                <Icon className="h-3.5 w-3.5" />
+                <span className="relative inline-flex">
+                  <Icon className="h-3.5 w-3.5" />
+                  {id === "shortlist" && shortlist.length > 0 && (
+                    <span className="absolute -right-2 -top-2 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-teal-600 px-0.5 text-[8px] font-bold leading-none text-white">
+                      {shortlist.length}
+                    </span>
+                  )}
+                </span>
                 <span className="hidden sm:inline">{label}</span>
               </button>
             ))}
@@ -292,6 +355,8 @@ export default function App() {
           onUse={details.onUse}
         />
       )}
+
+      {toast && <ShortlistToast {...toast} onDismiss={() => setToast(null)} />}
     </div>
   );
 }

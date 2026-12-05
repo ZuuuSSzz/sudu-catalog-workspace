@@ -63,6 +63,27 @@ class ChatResponse(BaseModel):
     results: List[Dict[str, Any]] = []
     selected_product: Optional[Dict[str, Any]] = None
     shortlist: List[Dict[str, Any]] = []
+    added_to_shortlist: List[Dict[str, Any]] = []
+
+
+def _shortlist_items(value: Any) -> List[Dict[str, Any]]:
+    if isinstance(value, dict):
+        value = value.get("items") or []
+    if not isinstance(value, list):
+        return []
+    return [dict(item) for item in value if isinstance(item, dict)]
+
+
+def _added_shortlist_lines(before: List[Dict[str, Any]], after: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    previous = {str(item.get("id")): int(item.get("quantity", 0) or 0) for item in before}
+    added: List[Dict[str, Any]] = []
+    for item in after:
+        item_id = str(item.get("id"))
+        current = int(item.get("quantity", 0) or 0)
+        delta = current - previous.get(item_id, 0)
+        if delta > 0:
+            added.append({**item, "added_quantity": delta})
+    return added
 
 
 def _latest_tool_payload(messages: List[Any]) -> Dict[str, Any]:
@@ -113,6 +134,8 @@ async def chat(request: ChatRequest) -> ChatResponse:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
     config = {"configurable": {"thread_id": request.thread_id}}
+    before_state = agent.get_state(config).values or {}
+    before_shortlist = _shortlist_items(before_state.get("shortlist"))
     try:
         result = await agent.ainvoke(
             {"messages": [{"role": "user", "content": request.message}]},
@@ -132,9 +155,8 @@ async def chat(request: ChatRequest) -> ChatResponse:
 
     payload = _latest_tool_payload(messages)
     state = agent.get_state(config).values or {}
-    shortlist = state.get("shortlist") or []
-    if isinstance(shortlist, dict):
-        shortlist = shortlist.get("items") or []
+    shortlist = _shortlist_items(state.get("shortlist"))
+    added = _added_shortlist_lines(before_shortlist, shortlist)
 
     return ChatResponse(
         reply=reply,
@@ -142,7 +164,21 @@ async def chat(request: ChatRequest) -> ChatResponse:
         results=payload.get("results") or [],
         selected_product=state.get("selected_product"),
         shortlist=shortlist,
+        added_to_shortlist=added,
     )
+
+
+@app.get("/api/state")
+async def thread_state(thread_id: str = "default") -> Dict[str, Any]:
+    try:
+        agent = get_agent()
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+    state = agent.get_state({"configurable": {"thread_id": thread_id}}).values or {}
+    return {
+        "shortlist": _shortlist_items(state.get("shortlist")),
+        "selected_product": state.get("selected_product"),
+    }
 
 
 @app.post("/api/shortlist/adjust")

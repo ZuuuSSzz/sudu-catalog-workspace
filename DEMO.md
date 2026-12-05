@@ -55,6 +55,8 @@ Expected: two product lines, 10 units, and a computed MYR total (P-0017: 7 × 1.
 
 In the **Shortlist** tab, click `+` on the nylon line and confirm the quantity and total update. Click `−` until the brass line reaches zero; it should disappear and the total should drop.
 
+After the add, a toast should appear: “Added to shortlist — 5 × Cable Gland PG16 added” with **View shortlist**. The cart badge in the header should show `1`.
+
 ## 3. Error handled gracefully
 
 Start a fresh conversation and type:
