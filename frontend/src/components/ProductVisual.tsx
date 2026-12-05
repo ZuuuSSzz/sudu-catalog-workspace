@@ -1,12 +1,28 @@
 import {
+  Anchor,
+  Bell,
+  Box,
   Cable,
+  CircleDot,
+  Clock,
   Droplets,
+  Fan,
+  Footprints,
+  Glasses,
   Hammer,
+  Hand,
   HardHat,
+  Hexagon,
+  LayoutGrid,
   Lightbulb,
   Paintbrush,
   Plug,
+  Power,
+  Ruler,
   Settings2,
+  Shirt,
+  ShieldCheck,
+  SprayCan,
   Wrench,
   Zap,
 } from "lucide-react";
@@ -37,6 +53,41 @@ export function getCategoryMeta(category: string) {
   return CATEGORY_META[category] ?? FALLBACK;
 }
 
+const PRODUCT_ICONS: [RegExp, LucideIcon][] = [
+  [/helmet|hard hat/, HardHat],
+  [/glove/, Hand],
+  [/goggle/, Glasses],
+  [/boot/, Footprints],
+  [/vest/, Shirt],
+  [/gland/, CircleDot],
+  [/anchor/, Anchor],
+  [/bolt|nut|washer|screw/, Hexagon],
+  [/mcb|rccb|rcb|fuse/, Zap],
+  [/surge|spd|arrester/, ShieldCheck],
+  [/distribution board/, LayoutGrid],
+  [/enclosure/, Box],
+  [/panel light|led|lamp/, Lightbulb],
+  [/socket/, Plug],
+  [/fan/, Fan],
+  [/door bell|bell/, Bell],
+  [/timer|clock/, Clock],
+  [/torque|spanner|wrench|pliers|screwdriver/, Wrench],
+  [/tape measure|measuring tape/, Ruler],
+  [/drill|grinder|saw/, Power],
+  [/pipe|elbow|tap|valve/, Droplets],
+  [/silicone|epoxy|sealant|insulation tape/, Paintbrush],
+  [/lubricant|wd-40|spray/, SprayCan],
+  [/busbar|coax|cat6|cable/, Cable],
+];
+
+export function getProductIcon(product: Product): LucideIcon {
+  const name = `${product.name} ${product.code}`.toLowerCase();
+  for (const [pattern, icon] of PRODUCT_ICONS) {
+    if (pattern.test(name)) return icon;
+  }
+  return getCategoryMeta(product.category).icon;
+}
+
 interface ProductVisualProps {
   product: Product;
   className?: string;
@@ -44,7 +95,7 @@ interface ProductVisualProps {
 
 export function ProductVisual({ product, className }: ProductVisualProps) {
   const meta = getCategoryMeta(product.category);
-  const Icon = meta.icon;
+  const Icon = getProductIcon(product);
 
   return (
     <div
