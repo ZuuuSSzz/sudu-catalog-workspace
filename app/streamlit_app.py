@@ -5,10 +5,18 @@ from __future__ import annotations
 import asyncio
 import html
 import re
+import sys
 import uuid
+from pathlib import Path
 from typing import Any, Dict, List
 
 import streamlit as st
+
+# `streamlit run app/streamlit_app.py` puts app/ on sys.path, not the project
+# root. Add the root so the local packages import regardless of cwd.
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from agent import build_agent
 from app.config import settings
