@@ -4,6 +4,7 @@ import type { Product } from "../types";
 import { cn } from "../lib/utils";
 import { Badge } from "./ui/badge";
 import { CatalogCard } from "./CatalogCard";
+import { getCategoryMeta } from "./ProductVisual";
 
 export interface CatalogFocus {
   ids: string[];
@@ -36,6 +37,14 @@ export function CatalogView({
     () => ["All", ...Array.from(new Set(products.map((p) => p.category))).sort()],
     [products]
   );
+
+  const categoryCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const product of products) {
+      counts.set(product.category, (counts.get(product.category) ?? 0) + 1);
+    }
+    return counts;
+  }, [products]);
 
   const rows = useMemo(() => {
     let result = focus ? products.filter((p) => focus.ids.includes(p.id)) : [...products];
@@ -136,6 +145,57 @@ export function CatalogView({
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 lg:px-8">
+        {!focus && !loading && products.length > 0 && (
+          <section className="mb-6">
+            <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-semibold tracking-tight text-slate-900">
+                  Browse by category
+                </h2>
+                <p className="mt-0.5 text-[11px] text-slate-500">
+                  Start with a section, or filter the whole catalog below.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCategory("All")}
+                className="text-[11px] font-semibold text-teal-700 hover:text-teal-800"
+              >
+                View all {products.length}
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-5">
+              {categories
+                .filter((item) => item !== "All")
+                .map((item) => {
+                  const meta = getCategoryMeta(item);
+                  const Icon = meta.icon;
+                  const active = category === item;
+                  return (
+                    <button
+                      key={item}
+                      type="button"
+                      onClick={() => setCategory(active ? "All" : item)}
+                      className={cn(
+                        "group relative overflow-hidden rounded-2xl bg-gradient-to-br p-3.5 text-left text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md",
+                        meta.gradient,
+                        active && "ring-2 ring-slate-900 ring-offset-2"
+                      )}
+                    >
+                      <Icon className="absolute -bottom-2 -right-2 h-16 w-16 opacity-20" strokeWidth={1.4} />
+                      <p className="relative text-[9px] font-semibold uppercase tracking-[0.14em] text-white/75">
+                        {item}
+                      </p>
+                      <p className="relative mt-3 text-xs font-semibold">
+                        {categoryCounts.get(item) ?? 0} products
+                      </p>
+                    </button>
+                  );
+                })}
+            </div>
+          </section>
+        )}
+
         {focus && (
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-teal-200 bg-teal-50/70 px-4 py-3">
             <p className="text-xs text-teal-800">

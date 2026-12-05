@@ -33,13 +33,17 @@ const FALLBACK = {
   ink: "text-slate-100",
 };
 
+export function getCategoryMeta(category: string) {
+  return CATEGORY_META[category] ?? FALLBACK;
+}
+
 interface ProductVisualProps {
   product: Product;
   className?: string;
 }
 
 export function ProductVisual({ product, className }: ProductVisualProps) {
-  const meta = CATEGORY_META[product.category] ?? FALLBACK;
+  const meta = getCategoryMeta(product.category);
   const Icon = meta.icon;
 
   return (
