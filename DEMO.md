@@ -1,0 +1,73 @@
+# Demo script
+
+Record three short sessions against the Streamlit app. Each session starts from **New conversation** so the shortlist and clarification state are clean.
+
+```bash
+source .venv/bin/activate
+streamlit run app/streamlit_app.py
+```
+
+## 1. Ambiguous search → clarification → selection
+
+Type:
+
+> cable gland pg16
+
+Expected behaviour:
+
+- `search_products` returns `needs_clarification` with the two `Cable Gland PG16` rows (P-0017 nylon, P-0018 brass) plus the next candidates.
+- The assistant presents the tool's numbered question without inventing a different question.
+- Type `2` (or `the brass one`).
+- The assistant calls `get_product_details` for P-0018 and confirms the brass gland, price MYR 1.55, unit PCS.
+
+## 2. State across turns + merged quantities + batch bonus
+
+Continue from the same conversation or start a new one with:
+
+> cable gland pg16
+
+Then:
+
+> the nylon one, add 5
+
+Expected: P-0017 is selected and added with quantity 5.
+
+Then:
+
+> add 3 of the brass one too
+
+Expected: one `add_to_shortlist` call carries both items (the batch bonus); the reducer merges them with the existing lines. The sidebar shows:
+
+- Cable Gland PG16 (P-0017) — qty 5
+- Cable Gland PG16 (P-0018) — qty 3
+
+Then:
+
+> show my shortlist
+
+Expected: two product lines, 8 units, and a computed MYR total (P-0017: 5 × 1.30; P-0018: 3 × 1.55).
+
+## 3. Error handled gracefully
+
+Start a fresh conversation and type:
+
+> add 5 of P-9999
+
+Expected: `add_to_shortlist` rejects the id because it is not in the catalog / not from a search. The assistant explains that nothing was added and asks the user to search first. No stack trace, no partial shortlist.
+
+Alternative error case:
+
+> add minus two of the brass gland
+
+Expected: the tool rejects the quantity as not a positive whole number.
+
+## Optional extras
+
+- Clear the shortlist: `clear the shortlist` → reducer `replace` signal with an empty list.
+- No results: `I need a flux capacitor` → friendly `no_results` message with broader-term suggestions.
+
+## Recording notes
+
+- Keep each clip under 60 seconds.
+- Show the sidebar after the add turns so the merged quantities are visible.
+- The demo is about flow and judgment, not speed.
