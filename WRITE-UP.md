@@ -65,3 +65,9 @@ The remaining hole is **session provenance, not cryptographic provenance**. A mo
 ## 5. One thing I would improve with more time
 
 Replace the hand-curated alias map with a proper domain layer: a small product ontology or a fine-tuned embedding model, evaluated on a **held-out** query set. Then add a cross-encoder reranker over the top ten candidates and calibrate the auto-select threshold on labelled decisions rather than 20 rows. That would turn the current in-sample 20/20 into evidence about generalisation.
+
+### Deliberately not included: long-term order memory
+
+The shortlist is session state, not an order history. `add_to_shortlist` is a research action; there is no checkout, fulfilment or timestamped purchase event, and `InMemorySaver` loses the list when the server restarts. So a memory layer alone cannot answer “what did I order before, and when?” — there is nothing durable to remember yet.
+
+A sensible next step would be an append-only `order_events` table (timestamp, thread, product id, quantity, action) with a small query tool over it. Once those events exist, a system such as [gbrain](https://github.com/garrytan/gbrain) could sit on top as a cited Markdown/graph memory layer shared across agents; it is good at retrieval, not at being the order database. I would keep that out of this submission: it is a second feature, it adds a service and dependency, and the brief asks for one bonus and a finished small thing. The honest boundary is: current shortlist state works for the demo; durable order memory is a post-submission extension, and it needs an event log before it needs a brain.
