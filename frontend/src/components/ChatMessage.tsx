@@ -1,7 +1,7 @@
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Sparkles, User } from "lucide-react";
-import type { ChatMessage as ChatMessageType } from "../types";
+import type { ChatMessage as ChatMessageType, Product } from "../types";
 import { ProductCard } from "./ProductCard";
 
 const OPTION_RE = /^\s*(\d+)\.\s+(.+)$/;
@@ -10,6 +10,7 @@ const REPLY_HINT_RE = /^Reply with the number or the product name\.?$/i;
 interface ChatMessageProps {
   message: ChatMessageType;
   onOption: (value: string, label?: string) => void;
+  onDetails: (product: Product, onUse?: () => void) => void;
 }
 
 function cleanBody(content: string) {
@@ -20,7 +21,7 @@ function cleanBody(content: string) {
     .trim();
 }
 
-export function ChatMessage({ message, onOption }: ChatMessageProps) {
+export function ChatMessage({ message, onOption, onDetails }: ChatMessageProps) {
   const isUser = message.role === "user";
   const results = message.results ?? [];
   const showResults =
@@ -74,6 +75,14 @@ export function ChatMessage({ message, onOption }: ChatMessageProps) {
                       message.status === "needs_clarification"
                         ? () => onOption(String(index + 1), product.name)
                         : undefined
+                    }
+                    onDetails={() =>
+                      onDetails(
+                        product,
+                        message.status === "needs_clarification"
+                          ? () => onOption(String(index + 1), product.name)
+                          : undefined
+                      )
                     }
                   />
                 ))}

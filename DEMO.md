@@ -34,20 +34,24 @@ Then select the nylon row:
 
 > 1
 
-Then add both in one turn:
+Then add 5 of the nylon one:
 
-> add 5 of the nylon one and 3 of the brass one
+> add 5
 
-Expected: one `add_to_shortlist` call carries both items (the batch bonus); the reducer merges them with the existing lines. The sidebar shows:
+Then add both in one batch turn, with 2 more of the existing nylon id:
 
-- Cable Gland PG16 (P-0017) — qty 5
+> add 3 of the brass one and 2 more of the nylon one
+
+Expected: one `add_to_shortlist` call carries both items (the batch bonus); the reducer merges the 2 extra nylon units with the existing 5, and adds the brass line. The sidebar shows:
+
+- Cable Gland PG16 (P-0017) — qty 7
 - Cable Gland PG16 (P-0018) — qty 3
 
 Then:
 
 > show my shortlist
 
-Expected: two product lines, 8 units, and a computed MYR total (P-0017: 5 × 1.30; P-0018: 3 × 1.55).
+Expected: two product lines, 10 units, and a computed MYR total (P-0017: 7 × 1.30; P-0018: 3 × 1.55 = MYR 13.75).
 
 ## 3. Error handled gracefully
 

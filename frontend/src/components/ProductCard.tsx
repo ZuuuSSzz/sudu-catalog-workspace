@@ -1,4 +1,4 @@
-import { Check, Package } from "lucide-react";
+import { Check, Info, Package } from "lucide-react";
 import type { Product } from "../types";
 import { cn, formatMoney, formatStock } from "../lib/utils";
 import { Badge } from "./ui/badge";
@@ -8,9 +8,10 @@ interface ProductCardProps {
   selected?: boolean;
   compact?: boolean;
   onSelect?: () => void;
+  onDetails?: () => void;
 }
 
-export function ProductCard({ product, selected, compact, onSelect }: ProductCardProps) {
+export function ProductCard({ product, selected, compact, onSelect, onDetails }: ProductCardProps) {
   const stockVariant =
     product.stock === 0 ? "danger" : product.stock === null ? "secondary" : "success";
 
@@ -52,11 +53,26 @@ export function ProductCard({ product, selected, compact, onSelect }: ProductCar
             </p>
           </div>
         </div>
-        {(selected || onSelect) && (
-          <span className="rounded-full border border-slate-200 px-2 py-1 text-[10px] font-semibold text-slate-500 group-hover:border-teal-200 group-hover:text-teal-700">
-            {selected ? "SELECTED" : "PICK"}
-          </span>
-        )}
+        <div className="flex items-center gap-1">
+          {onDetails && (
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                onDetails();
+              }}
+              className="rounded-lg p-1.5 text-slate-300 transition hover:bg-slate-100 hover:text-slate-700"
+              aria-label={`View details for ${product.name}`}
+            >
+              <Info className="h-3.5 w-3.5" />
+            </button>
+          )}
+          {(selected || onSelect) && (
+            <span className="rounded-full border border-slate-200 px-2 py-1 text-[10px] font-semibold text-slate-500 group-hover:border-teal-200 group-hover:text-teal-700">
+              {selected ? "SELECTED" : "PICK"}
+            </span>
+          )}
+        </div>
       </div>
 
       {!compact && (

@@ -19,6 +19,8 @@ if str(ROOT) not in sys.path:
 
 from agent import build_agent  # noqa: E402
 from app.config import settings  # noqa: E402
+from services.catalog import ProductNotFound  # noqa: E402
+from services.runtime import get_repository  # noqa: E402
 
 app = FastAPI(title="Sudu Product Catalog Assistant", version="0.1.0")
 app.add_middleware(
@@ -80,6 +82,15 @@ def _latest_tool_payload(messages: List[Any]) -> Dict[str, Any]:
 @app.get("/api/health")
 async def health() -> Dict[str, str]:
     return {"status": "ok", "model": settings.deepseek_model}
+
+
+@app.get("/api/products/{product_id}")
+async def product_details(product_id: str) -> Dict[str, Any]:
+    try:
+        product = get_repository().get(product_id)
+    except ProductNotFound:
+        raise HTTPException(status_code=404, detail=f"Unknown product {product_id}") from None
+    return {"product": product}
 
 
 @app.post("/api/chat", response_model=ChatResponse)

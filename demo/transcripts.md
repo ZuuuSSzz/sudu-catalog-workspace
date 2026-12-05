@@ -4,7 +4,7 @@
 
 **User:** cable gland pg16
 
-**Assistant:** I found several possible matches for 'cable gland PG16'. Which one do you mean?
+**Assistant:** I found several possible matches for "cable gland PG16". Which one do you mean?
 
 1. Cable Gland PG16 (P-0017, CBL-GLD-PG16) — MYR 1.3 per PCS
 2. Cable Gland PG16 (P-0018, CBL-GLD-PG16-BR) — MYR 1.55 per PCS
@@ -16,7 +16,7 @@ Reply with the number or the product name.
 
 **User:** 2
 
-**Assistant:** Cable Gland PG16 (P-0018, CBL-GLD-PG16-BR) — brass, nickel plated, IP68, MYR 1.55 per PCS, 350 in stock.
+**Assistant:** Got it — **Cable Gland PG16 (CBL-GLD-PG16-BR)**, brass, nickel plated, IP68, MYR 1.55 per PCS, 350 in stock.
 
 How many would you like?
 
@@ -40,23 +40,31 @@ Reply with the number or the product name.
 
 How many would you like?
 
-**User:** add 5 of the nylon one and 3 of the brass one
+**User:** add 5
 
 **Assistant:** Added to your shortlist:
 
-- **Cable Gland PG16 (nylon)** — CBL-GLD-PG16 — 5 PCS × MYR 1.30 = MYR 6.50
-- **Cable Gland PG16 (brass, nickel plated)** — CBL-GLD-PG16-BR — 3 PCS × MYR 1.55 = MYR 4.65
+- Cable Gland PG16 (CBL-GLD-PG16) — 5 PCS × MYR 1.30 = MYR 6.50
 
-Total: **MYR 11.15** for 8 pieces. Both are IP68 rated. Anything else to add?
+Anything else to add?
+
+**User:** add 3 of the brass one and 2 more of the nylon one
+
+**Assistant:** Done. Your shortlist now:
+
+- Cable Gland PG16, nylon (CBL-GLD-PG16) — 7 PCS × MYR 1.30 = MYR 9.10
+- Cable Gland PG16, brass (CBL-GLD-PG16-BR) — 3 PCS × MYR 1.55 = MYR 4.65
+
+Total: 10 units, MYR 13.75
 
 **User:** show my shortlist
 
 **Assistant:** Your shortlist:
 
-- **Cable Gland PG16** — CBL-GLD-PG16 — 5 PCS × MYR 1.30 = MYR 6.50
-- **Cable Gland PG16 (brass)** — CBL-GLD-PG16-BR — 3 PCS × MYR 1.55 = MYR 4.65
+- Cable Gland PG16, nylon (CBL-GLD-PG16) — 7 PCS × MYR 1.30 = MYR 9.10
+- Cable Gland PG16, brass (CBL-GLD-PG16-BR) — 3 PCS × MYR 1.55 = MYR 4.65
 
-**2 lines, 8 units — total MYR 11.15**
+Total: 10 units, MYR 13.75
 
 **Shortlist state:**
 
@@ -64,7 +72,7 @@ Total: **MYR 11.15** for 8 pieces. Both are IP68 rated. Anything else to add?
 [
   {
     "id": "P-0017",
-    "quantity": 5,
+    "quantity": 7,
     "code": "CBL-GLD-PG16",
     "name": "Cable Gland PG16",
     "category": "Cables & Wiring",
@@ -89,6 +97,6 @@ Total: **MYR 11.15** for 8 pieces. Both are IP68 rated. Anything else to add?
 
 **User:** add 5 of P-9999
 
-**Assistant:** I can't add that — P-9999 isn't a product ID from our catalog, and I can only add items that come back from a search.
+**Assistant:** I can't add that — P-9999 isn't a product ID from our catalog, and I can only add items that come back from a product search.
 
-What are you looking for? Give me a product name or category (e.g. "PVC conduit 20mm", "13A socket outlet") and I'll find the right item for you.
+Tell me what you're looking for (name, brand, or category) and I'll find the right item for you.

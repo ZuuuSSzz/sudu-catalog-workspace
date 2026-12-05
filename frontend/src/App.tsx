@@ -19,6 +19,7 @@ import { ProductCard } from "./components/ProductCard";
 import { ShortlistPanel } from "./components/ShortlistPanel";
 import { ChatMessage } from "./components/ChatMessage";
 import { Welcome } from "./components/Welcome";
+import { ProductDetailsDialog } from "./components/ProductDetailsDialog";
 
 const THREAD_KEY = "sudu_thread_id";
 
@@ -63,6 +64,7 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [details, setDetails] = useState<{ product: Product; onUse?: () => void } | null>(null);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -143,6 +145,23 @@ export default function App() {
     setError(null);
     setInput("");
     setMobileOpen(false);
+    setDetails(null);
+  }
+
+  async function openDetails(product: Product, onUse?: () => void) {
+    setDetails({ product, onUse });
+    try {
+      const response = await fetch(`/api/products/${encodeURIComponent(product.id)}`);
+      if (!response.ok) return;
+      const data = (await response.json()) as { product: Product };
+      setDetails((current) =>
+        current && current.product.id === product.id
+          ? { ...current, product: { ...current.product, ...data.product } }
+          : current
+      );
+    } catch {
+      // Keep the compact card data if the detail request fails.
+    }
   }
 
   const sidebar = (
@@ -175,7 +194,12 @@ export default function App() {
             {selected && <CheckDot />}
           </div>
           {selected ? (
-            <ProductCard product={selected} selected compact />
+            <ProductCard
+              product={selected}
+              selected
+              compact
+              onDetails={() => void openDetails(selected)}
+            />
           ) : (
             <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.03] p-4 text-center">
               <Boxes className="mx-auto h-5 w-5 text-slate-500" />
@@ -280,6 +304,7 @@ export default function App() {
                     key={message.id}
                     message={message}
                     onOption={(value, label) => void sendMessage(value, label)}
+                    onDetails={(product, onUse) => void openDetails(product, onUse)}
                   />
                 ))}
                 {loading && <TypingIndicator />}
@@ -335,6 +360,14 @@ export default function App() {
           </p>
         </footer>
       </main>
+
+      {details && (
+        <ProductDetailsDialog
+          product={details.product}
+          onClose={() => setDetails(null)}
+          onUse={details.onUse}
+        />
+      )}
     </div>
   );
 }

@@ -32,7 +32,8 @@ SCENARIOS = [
         "turns": [
             "cable gland pg16",
             "1",
-            "add 5 of the nylon one and 3 of the brass one",
+            "add 5",
+            "add 3 of the brass one and 2 more of the nylon one",
             "show my shortlist",
         ],
     },

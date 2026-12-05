@@ -11,3 +11,15 @@ def test_health():
     body = response.json()
     assert body["status"] == "ok"
     assert body["model"]
+
+
+def test_product_details_endpoint():
+    response = client.get("/api/products/P-0018")
+    assert response.status_code == 200
+    product = response.json()["product"]
+    assert product["id"] == "P-0018"
+    assert "brass" in product["description"].lower()
+
+
+def test_product_details_not_found():
+    assert client.get("/api/products/P-9999").status_code == 404
