@@ -1,5 +1,7 @@
 from fastapi.testclient import TestClient
 
+import api.main as api_main
+from agent import build_agent
 from api.main import app
 
 client = TestClient(app)
@@ -31,3 +33,52 @@ def test_product_details_endpoint():
 
 def test_product_details_not_found():
     assert client.get("/api/products/P-9999").status_code == 404
+
+
+def test_shortlist_adjust_endpoint():
+    previous = api_main._agent
+    agent = build_agent(api_key="sk-test")
+    api_main._agent = agent
+    thread_id = "shortlist-adjust-test"
+    config = {"configurable": {"thread_id": thread_id}}
+    item = {
+        "id": "P-0018",
+        "code": "CBL-GLD-PG16-BR",
+        "name": "Cable Gland PG16 (Brass/Nickel)",
+        "category": "Cables & Wiring",
+        "price": 1.55,
+        "currency": "MYR",
+        "uom": "PCS",
+        "quantity": 2,
+    }
+    agent.update_state(config, {"shortlist": [item], "selected_product": "P-0018"})
+
+    try:
+        response = client.post(
+            "/api/shortlist/adjust",
+            json={"thread_id": thread_id, "product_id": "P-0018", "delta": 2},
+        )
+        assert response.status_code == 200
+        assert response.json()["shortlist"][0]["quantity"] == 4
+
+        response = client.post(
+            "/api/shortlist/adjust",
+            json={"thread_id": thread_id, "product_id": "P-0018", "delta": -1},
+        )
+        assert response.status_code == 200
+        assert response.json()["shortlist"][0]["quantity"] == 3
+
+        response = client.post(
+            "/api/shortlist/adjust",
+            json={"thread_id": thread_id, "product_id": "P-0018", "delta": -3},
+        )
+        assert response.status_code == 200
+        assert response.json()["shortlist"] == []
+
+        response = client.post(
+            "/api/shortlist/adjust",
+            json={"thread_id": thread_id, "product_id": "P-0018", "delta": 1},
+        )
+        assert response.status_code == 404
+    finally:
+        api_main._agent = previous

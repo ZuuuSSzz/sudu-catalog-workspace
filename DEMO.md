@@ -53,6 +53,8 @@ Then click the **Shortlist** tab.
 
 Expected: two product lines, 10 units, and a computed MYR total (P-0017: 7 × 1.30; P-0018: 3 × 1.55 = MYR 13.75).
 
+In the **Shortlist** tab, click `+` on the nylon line and confirm the quantity and total update. Click `−` until the brass line reaches zero; it should disappear and the total should drop.
+
 ## 3. Error handled gracefully
 
 Start a fresh conversation and type:

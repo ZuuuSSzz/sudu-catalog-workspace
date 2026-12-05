@@ -93,6 +93,8 @@ The React UI opens on a browseable **Catalog** tab rather than a chat window. Th
 
 The supplied dataset has no image URLs, so product cards use category illustrations and colour coding rather than pretending to show real product photos. The UI says this explicitly. Details open in a dialog with the full description, SKU copy, price and stock.
 
+The **Shortlist** tab has `−` / `+` quantity controls. They call a small UI-only endpoint that writes the computed list back through the same shortlist reducer; at quantity zero the line is removed and the total recalculates.
+
 ## Tools
 
 | Tool | Purpose | State |

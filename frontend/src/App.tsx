@@ -45,6 +45,7 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [view, setView] = useState<View>("catalog");
   const [focus, setFocus] = useState<CatalogFocus | null>(null);
+  const [adjustingId, setAdjustingId] = useState<string | null>(null);
   const [details, setDetails] = useState<{ product: Product; onUse?: () => void } | null>(null);
 
   useEffect(() => {
@@ -152,6 +153,26 @@ export default function App() {
     }
   }
 
+  async function adjustShortlist(productId: string, delta: number) {
+    if (adjustingId) return;
+    setAdjustingId(productId);
+    setError(null);
+    try {
+      const response = await fetch("/api/shortlist/adjust", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ thread_id: threadId, product_id: productId, delta }),
+      });
+      const data = (await response.json()) as { shortlist?: ShortlistItem[]; detail?: string };
+      if (!response.ok) throw new Error(data.detail || "Could not update the shortlist.");
+      setShortlist(data.shortlist ?? []);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Could not update the shortlist.");
+    } finally {
+      setAdjustingId(null);
+    }
+  }
+
   function useCatalogProduct(product: Product) {
     if (!isDesktop()) setView("assistant");
     void sendMessage(`Tell me about ${product.name} (${product.id})`);
@@ -231,6 +252,9 @@ export default function App() {
                 void sendMessage("clear the shortlist");
               }}
               onBrowse={() => setView("catalog")}
+              onAdjust={(productId, delta) => void adjustShortlist(productId, delta)}
+              adjustingId={adjustingId}
+              error={error}
             />
           )}
           {view === "assistant" && (

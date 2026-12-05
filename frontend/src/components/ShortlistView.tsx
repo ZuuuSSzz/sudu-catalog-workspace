@@ -1,4 +1,4 @@
-import { ArrowLeft, Info, ShoppingCart, Trash2 } from "lucide-react";
+import { ArrowLeft, Info, Loader2, Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
 import type { ShortlistItem } from "../types";
 import { formatMoney } from "../lib/utils";
 import { Badge } from "./ui/badge";
@@ -10,9 +10,20 @@ interface ShortlistViewProps {
   onDetails: (item: ShortlistItem) => void;
   onClear: () => void;
   onBrowse: () => void;
+  onAdjust: (productId: string, delta: number) => void;
+  adjustingId: string | null;
+  error?: string | null;
 }
 
-export function ShortlistView({ items, onDetails, onClear, onBrowse }: ShortlistViewProps) {
+export function ShortlistView({
+  items,
+  onDetails,
+  onClear,
+  onBrowse,
+  onAdjust,
+  adjustingId,
+  error,
+}: ShortlistViewProps) {
   const total = items.reduce(
     (sum, item) => sum + (item.price !== null ? item.price * item.quantity : 0),
     0
@@ -40,6 +51,11 @@ export function ShortlistView({ items, onDetails, onClear, onBrowse }: Shortlist
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 lg:px-8">
+        {error && (
+          <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+            {error}
+          </div>
+        )}
         {!items.length ? (
           <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white/60 px-6 py-16 text-center">
             <ShoppingCart className="h-8 w-8 text-slate-300" />
@@ -67,7 +83,33 @@ export function ShortlistView({ items, onDetails, onClear, onBrowse }: Shortlist
                       {item.id} · {item.code} · {item.category}
                     </p>
                     <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                      <Badge variant="success">×{item.quantity}</Badge>
+                      <div className="flex items-center rounded-lg border border-slate-200 bg-white">
+                        <button
+                          type="button"
+                          onClick={() => onAdjust(item.id, -1)}
+                          disabled={adjustingId === item.id}
+                          className="flex h-7 w-7 items-center justify-center text-slate-500 transition hover:bg-slate-50 hover:text-rose-600 disabled:opacity-40"
+                          aria-label={`Decrease ${item.name}`}
+                        >
+                          <Minus className="h-3 w-3" />
+                        </button>
+                        <span className="flex w-7 items-center justify-center text-[11px] font-semibold text-slate-800">
+                          {adjustingId === item.id ? (
+                            <Loader2 className="h-3 w-3 animate-spin text-slate-400" />
+                          ) : (
+                            item.quantity
+                          )}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => onAdjust(item.id, 1)}
+                          disabled={adjustingId === item.id}
+                          className="flex h-7 w-7 items-center justify-center text-slate-500 transition hover:bg-slate-50 hover:text-teal-700 disabled:opacity-40"
+                          aria-label={`Increase ${item.name}`}
+                        >
+                          <Plus className="h-3 w-3" />
+                        </button>
+                      </div>
                       <span>{formatMoney(item.price, item.currency)} per {item.uom}</span>
                       <span className="font-semibold text-slate-800">
                         {line !== null ? formatMoney(line) : "Price on request"}

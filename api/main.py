@@ -51,6 +51,12 @@ class ChatRequest(BaseModel):
     thread_id: str = Field(default="default", min_length=1, max_length=120)
 
 
+class ShortlistAdjustRequest(BaseModel):
+    thread_id: str = Field(min_length=1, max_length=120)
+    product_id: str = Field(min_length=1, max_length=80)
+    delta: int = Field(ge=-99, le=99)
+
+
 class ChatResponse(BaseModel):
     reply: str
     status: Optional[str] = None
@@ -137,6 +143,41 @@ async def chat(request: ChatRequest) -> ChatResponse:
         selected_product=state.get("selected_product"),
         shortlist=shortlist,
     )
+
+
+@app.post("/api/shortlist/adjust")
+async def adjust_shortlist(request: ShortlistAdjustRequest) -> Dict[str, Any]:
+    try:
+        agent = get_agent()
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+    config = {"configurable": {"thread_id": request.thread_id}}
+    state = agent.get_state(config).values or {}
+    items = state.get("shortlist") or []
+    if isinstance(items, dict):
+        items = items.get("items") or []
+    items = [dict(item) for item in items]
+
+    index = next((i for i, item in enumerate(items) if str(item.get("id")) == request.product_id), None)
+    if index is None:
+        raise HTTPException(status_code=404, detail=f"{request.product_id} is not in this shortlist")
+
+    current = int(items[index].get("quantity", 1) or 1)
+    quantity = current + request.delta
+    if quantity <= 0:
+        items.pop(index)
+    else:
+        items[index]["quantity"] = quantity
+
+    # update_state runs the shortlist reducer, so use its replace signal with
+    # the complete computed list instead of passing a second append list.
+    agent.update_state(config, {"shortlist": {"action": "replace", "items": items}})
+    refreshed = agent.get_state(config).values or {}
+    shortlist = refreshed.get("shortlist") or []
+    if isinstance(shortlist, dict):
+        shortlist = shortlist.get("items") or []
+    return {"shortlist": shortlist, "selected_product": refreshed.get("selected_product")}
 
 
 DIST = ROOT / "frontend" / "dist"
