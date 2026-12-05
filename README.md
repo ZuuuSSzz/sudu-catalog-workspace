@@ -38,7 +38,7 @@ For frontend development with hot reload, run the API and Vite separately:
 
 ```bash
 # terminal 1
-uvicorn api.main:app --reload --port 8000
+uvicorn api.main:app --reload --reload-dir api --reload-dir agent --reload-dir tools --reload-dir services --port 8000
 
 # terminal 2
 cd frontend
