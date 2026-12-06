@@ -6,7 +6,7 @@ import {
   ShoppingCart,
   Sparkles,
 } from "lucide-react";
-import { cn } from "./lib/utils";
+import { cn, readJsonResponse } from "./lib/utils";
 import type {
   AddedShortlistItem,
   ChatMessage as ChatMessageType,
@@ -65,10 +65,9 @@ export default function App() {
   useEffect(() => {
     let cancelled = false;
     fetch(`/api/state?thread_id=${encodeURIComponent(threadId)}`)
-      .then((response) => {
-        if (!response.ok) throw new Error("Could not load this conversation.");
-        return response.json() as Promise<{ shortlist: ShortlistItem[]; selected_product: Product | null }>;
-      })
+      .then((response) =>
+        readJsonResponse<{ shortlist: ShortlistItem[]; selected_product: Product | null }>(response)
+      )
       .then((data) => {
         if (cancelled) return;
         setShortlist(data.shortlist ?? []);
@@ -125,8 +124,7 @@ export default function App() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: text, thread_id: threadId }),
       });
-      const data = (await response.json()) as ChatResponse & { detail?: string };
-      if (!response.ok) throw new Error(data.detail || "The assistant could not answer.");
+      const data = await readJsonResponse<ChatResponse>(response);
 
       setMessages((previous) => [
         ...previous,
@@ -197,13 +195,11 @@ export default function App() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ thread_id: threadId, product_id: product.id, quantity: 1 }),
       });
-      const data = (await response.json()) as {
+      const data = await readJsonResponse<{
         shortlist?: ShortlistItem[];
         selected_product?: Product | null;
         added_to_shortlist?: AddedShortlistItem[];
-        detail?: string;
-      };
-      if (!response.ok) throw new Error(data.detail || "Could not add this product.");
+      }>(response);
       setShortlist(data.shortlist ?? []);
       setSelected(data.selected_product ?? product);
       if (data.added_to_shortlist?.length) notifyShortlistAdded(data.added_to_shortlist);
@@ -254,8 +250,7 @@ export default function App() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ thread_id: threadId, product_id: productId, delta }),
       });
-      const data = (await response.json()) as { shortlist?: ShortlistItem[]; detail?: string };
-      if (!response.ok) throw new Error(data.detail || "Could not update the shortlist.");
+      const data = await readJsonResponse<{ shortlist?: ShortlistItem[] }>(response);
       setShortlist(data.shortlist ?? []);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not update the shortlist.");
