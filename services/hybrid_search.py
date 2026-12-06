@@ -252,11 +252,16 @@ class HybridSearchEngine:
                 margin=margin,
             )
 
+        # Keep the list short and relevant: never pad the fifth slot with a
+        # product that is far below the best match. The relative floor still
+        # allows up to five useful alternatives when they genuinely exist.
+        visible_floor = max(0.15, top.score * 0.20)
+        visible = [hit for hit in hits if hit.score >= visible_floor][:5]
         return SearchDecision(
             status="needs_clarification",
             query=query,
-            hits=hits[:5],
-            message=self._clarification_question(query, hits[:5]),
+            hits=visible,
+            message=self._clarification_question(query, visible),
             confidence=top.score,
             margin=margin,
         )

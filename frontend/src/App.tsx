@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import {
   LayoutGrid,
+  Moon,
   PackageSearch,
   RotateCcw,
   ShoppingCart,
   Sparkles,
+  Sun,
 } from "lucide-react";
 import { cn, readJsonResponse } from "./lib/utils";
 import type {
@@ -23,7 +25,14 @@ import { ProductDetailsDialog } from "./components/ProductDetailsDialog";
 import { ShortlistToast, type ShortlistToastData } from "./components/ShortlistToast";
 
 const THREAD_KEY = "sudu_thread_id";
+const THEME_KEY = "sudu_theme";
 type View = "catalog" | "shortlist" | "assistant";
+type Theme = "light" | "dark";
+
+function initialTheme(): Theme {
+  const stored = localStorage.getItem(THEME_KEY);
+  return stored === "dark" ? "dark" : "light";
+}
 
 function newId() {
   return crypto.randomUUID();
@@ -59,6 +68,12 @@ export default function App() {
   const [toast, setToast] = useState<ShortlistToastData | null>(null);
   const [shortlistPulse, setShortlistPulse] = useState(false);
   const [inspectorOpen, setInspectorOpen] = useState(false);
+  const [theme, setTheme] = useState<Theme>(initialTheme);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    localStorage.setItem(THEME_KEY, theme);
+  }, [theme]);
 
   useEffect(() => {
     localStorage.setItem(THREAD_KEY, threadId);
@@ -344,10 +359,15 @@ export default function App() {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="hidden items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-2.5 py-1 text-[10px] font-semibold text-teal-700 md:flex">
-            <span className="h-1.5 w-1.5 rounded-full bg-teal-500" />
-            Hybrid search
-          </span>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+            title={theme === "dark" ? "Light theme" : "Dark theme"}
+          >
+            {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </Button>
           <Button variant="ghost" size="sm" onClick={newChat}>
             <RotateCcw className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">New chat</span>

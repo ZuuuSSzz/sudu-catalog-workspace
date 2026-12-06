@@ -109,7 +109,7 @@ export function CatalogView({
               <Badge variant="outline">{categories.length - 1} categories</Badge>
             </div>
             <p className="mt-1 text-xs text-slate-500">
-              Browse first, ask later. Category visuals stand in for photos the dataset does not include.
+              Browse by category, or ask the assistant to find a product.
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -207,7 +207,7 @@ export function CatalogView({
         {focus && (
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-teal-200 bg-teal-50/70 px-4 py-3">
             <p className="text-xs text-teal-800">
-              <span className="font-semibold">Agent view</span> · {focus.ids.length} matches for{" "}
+              <span className="font-semibold">Suggested results</span> · {focus.ids.length} matches for{" "}
               <span className="font-medium">“{focus.query}”</span>
             </p>
             <button

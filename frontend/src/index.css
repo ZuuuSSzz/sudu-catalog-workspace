@@ -130,3 +130,133 @@ body {
 .message-enter {
   animation: fade-up 0.35s ease-out both;
 }
+
+html.dark {
+  color-scheme: dark;
+}
+
+html.dark body {
+  background-color: #0b1220;
+  color: #e2e8f0;
+}
+
+/* The UI uses a small, deliberate light palette. These overrides keep the
+   existing component markup intact while giving it a dark surface pass. */
+html.dark .bg-white,
+html.dark .bg-white\/85,
+html.dark .bg-white\/80,
+html.dark .bg-white\/70,
+html.dark .bg-white\/60 {
+  background-color: #111c31;
+}
+
+html.dark .bg-\[\#f7f8fb\] {
+  background-color: #0b1220;
+}
+
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/70,
+html.dark .bg-slate-50\/40 {
+  background-color: #16243a;
+}
+
+html.dark .bg-slate-100,
+html.dark .bg-slate-100\/80,
+html.dark .bg-slate-100\/70,
+html.dark .bg-slate-200 {
+  background-color: #1e2d44;
+}
+
+html.dark .border-slate-100,
+html.dark .border-slate-200,
+html.dark .border-slate-200\/90,
+html.dark .border-slate-200\/80,
+html.dark .border-slate-200\/70,
+html.dark .border-slate-300 {
+  border-color: #2b3a51;
+}
+
+html.dark .text-slate-950 { color: #f8fafc; }
+html.dark .text-slate-900 { color: #f1f5f9; }
+html.dark .text-slate-800 { color: #e2e8f0; }
+html.dark .text-slate-700 { color: #cbd5e1; }
+html.dark .text-slate-600 { color: #94a3b8; }
+html.dark .text-slate-500 { color: #7f8ea3; }
+html.dark .text-slate-400 { color: #64748b; }
+html.dark .text-slate-300 { color: #475569; }
+html.dark .text-slate-200 { color: #334155; }
+
+html.dark .bg-teal-50,
+html.dark .bg-teal-50\/70,
+html.dark .bg-teal-50\/40 {
+  background-color: #0f2f2b;
+}
+
+html.dark .bg-teal-100 {
+  background-color: #134e4a;
+}
+
+html.dark .border-teal-200 {
+  border-color: #1f6f63;
+}
+
+html.dark .text-teal-800 { color: #99f6e4; }
+html.dark .text-teal-700 { color: #5eead4; }
+html.dark .text-teal-600 { color: #2dd4bf; }
+
+html.dark .bg-rose-50,
+html.dark .bg-rose-100 {
+  background-color: #3b1820;
+}
+
+html.dark .border-rose-200 {
+  border-color: #7f1d2d;
+}
+
+html.dark .text-rose-700,
+html.dark .text-rose-600 {
+  color: #fda4af;
+}
+
+html.dark .bg-amber-50 {
+  background-color: #3b2a13;
+}
+
+html.dark .border-amber-200 {
+  border-color: #7c5a1d;
+}
+
+html.dark .text-amber-700 {
+  color: #fcd34d;
+}
+
+html.dark .message-enter .bg-slate-900 {
+  background-color: #0f766e;
+}
+
+html.dark ::placeholder {
+  color: #64748b;
+}
+
+html.dark .prose-chat {
+  color: #cbd5e1;
+}
+
+html.dark .prose-chat strong,
+html.dark .prose-chat h1,
+html.dark .prose-chat h2,
+html.dark .prose-chat h3 {
+  color: #f1f5f9;
+}
+
+html.dark .prose-chat code {
+  background-color: #1e2d44;
+  color: #e2e8f0;
+}
+
+html.dark .option-chip {
+  border-color: #2b3a51;
+  background-color: #111c31;
+  color: #cbd5e1;
+}
+

@@ -14,7 +14,7 @@ score = 0.55 * semantic + 0.45 * keyword
 
 The exact-match bonus applies only to the user's original query, never an alias expansion. A one-word exact name does not earn it because the legacy `TORQMAX` brand row (P-0042) would otherwise outrank the real torque wrench; a one-word name is more often a brand listing than a product. The both-strategy bonus fires when semantic ≥ 0.25 and keyword ≥ 0.30.
 
-**Thresholds:** auto-select only when the top score is at least **0.72** and leads the runner-up by **0.08**. Otherwise return the top five with `needs_clarification` if the top score is at least **0.34**; below that return a friendly `no_results`. Two high-scoring Cable Gland PG16 rows are still ambiguous even at a good absolute score.
+**Thresholds:** auto-select only when the top score is at least **0.72** and leads the runner-up by **0.08**. Otherwise return the top five with `needs_clarification` if the top score is at least **0.34**; below that return a friendly `no_results`. Two high-scoring Cable Gland PG16 rows are still ambiguous even at a good absolute score. For clarification, candidates below `max(0.15, 0.20 × top)` are dropped before taking five; otherwise a low-scoring tail item gets a numbered slot it does not deserve.
 
 **Trade-off:** the formula favours semantic recall while keeping keyword strong enough for exact SKUs and sizes. It depends on a hand-curated alias map (`elcb → rccb`, `dynabolt → anchor bolt`); without it the same formula scores 17/20, and because some eval queries use those phrases, 20/20 is in-sample.
 

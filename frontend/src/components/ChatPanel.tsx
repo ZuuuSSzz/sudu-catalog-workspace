@@ -108,7 +108,7 @@ export function ChatPanel({
           </div>
           <div>
             <p className="text-xs font-semibold text-slate-900">Catalog assistant</p>
-            <p className="text-[10px] text-slate-400">Hybrid search · clarification · shortlist</p>
+            <p className="text-[10px] text-slate-400">Product help · shortlist</p>
           </div>
         </div>
         <Button variant="ghost" size="icon" onClick={onNewChat} aria-label="New conversation">

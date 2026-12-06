@@ -55,6 +55,14 @@ def test_ambiguous_query_needs_clarification(engine):
     assert "Which one" in decision.message
 
 
+def test_clarification_does_not_pad_an_unrelated_tail(engine):
+    decision = engine.decide("helmet", default_config())
+    assert decision.status == "needs_clarification"
+    ids = [hit.product["id"] for hit in decision.hits]
+    assert "P-0061" not in ids
+    assert all(hit.score >= max(0.15, decision.hits[0].score * 0.20) for hit in decision.hits)
+
+
 def test_exact_sku_auto_selects(engine):
     decision = engine.decide("CBL-PVC-25", default_config())
     assert decision.status == "selected"

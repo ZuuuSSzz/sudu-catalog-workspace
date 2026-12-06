@@ -41,7 +41,7 @@ export function ShortlistView({
               <Badge variant="outline">{units} units</Badge>
             </div>
             <p className="mt-1 text-xs text-slate-500">
-              Quantities are merged by the agent reducer whenever the same id is added again.
+              Adding the same product again increases its quantity.
             </p>
           </div>
           <Button variant="outline" size="sm" onClick={onBrowse}>

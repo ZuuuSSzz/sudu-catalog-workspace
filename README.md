@@ -92,7 +92,7 @@ Design choices required by the brief:
 
 ## UI: catalog first
 
-The React UI opens on a browseable **Catalog** tab rather than a chat window. The assistant sits in a right-hand panel; when it returns matches, the Catalog tab switches to that focused result set and highlights the selected product. The **Shortlist** tab shows the reducer-merged quantities and total.
+The React UI opens on a browseable **Catalog** tab rather than a chat window. The assistant sits in a right-hand panel; when it returns matches, the Catalog tab switches to that focused result set and highlights the selected product. The **Shortlist** tab shows the reducer-merged quantities and total. The header has a light/dark theme toggle; the choice is stored locally.
 
 Category navigation lives only in the **Browse by category** tiles. The old duplicate chip row was removed. An agent result set temporarily replaces the tiles and resets the category filter, so a stale category cannot hide the products the agent just found.
 
@@ -103,6 +103,8 @@ The **Shortlist** tab has `−` / `+` quantity controls. They call a small UI-on
 When an add succeeds, the UI shows a toast such as “Added to shortlist — 5 × Cable Gland PG16 added” with a **View shortlist** action, and the header cart badge shows the number of lines. The badge is restored from `/api/state` on reload.
 
 Catalog cards also have a direct **Add** button for one unit. It uses the same reducer-backed shortlist state and shows the same toast, so the user does not have to type a chat command just to start a shortlist.
+
+Related products are only numbered when they clear a relative relevance floor, so the clarification list is not padded with an unrelated fifth item.
 
 ## Tools
 
