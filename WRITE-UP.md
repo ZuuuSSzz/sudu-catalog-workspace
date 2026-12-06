@@ -51,6 +51,12 @@ The tuning change is **v2 → v3: the both-strategy semantic floor moves from 0.
 
 The complete per-query report is in `eval/results/latest.md`. Two caveats: 20/20 is in-sample, and the alias map overlaps the eval vocabulary; the honest claim is “beat the supplied 10/20 on these 20 queries,” not “solved search.”
 
+### Held-out check
+
+To test generalisation, I froze 16 paraphrase queries that are **not** in the supplied set and did not tune on them (`eval/heldout_queries.json`). The supplied keyword service scores **12/16** top-1; the submitted hybrid scores **15/16** top-1, **15/16** top-3, **16/16** top-5. The miss is `25 mm conduit bend`: the expected PVC Elbow 25mm (P-0059) appears at rank 5, behind Cable Lug 2.5mm, so this is a vocabulary gap between “conduit bend” and “elbow”, not a wholesale ranking failure. An earlier exact-name smoke set scored 14/14 for both systems and was discarded as non-discriminating; it is not counted as evidence.
+
+Full report: `eval/results/heldout-latest.md`.
+
 ## 4. What stops an invented `product_id`
 
 Two layers:
@@ -64,7 +70,7 @@ The remaining hole is **session provenance, not cryptographic provenance**. A mo
 
 ## 5. One thing I would improve with more time
 
-Replace the hand-curated alias map with a proper domain layer: a small product ontology or a fine-tuned embedding model, evaluated on a **held-out** query set. Then add a cross-encoder reranker over the top ten candidates and calibrate the auto-select threshold on labelled decisions rather than 20 rows. That would turn the current in-sample 20/20 into evidence about generalisation.
+Replace the hand-curated alias map with a proper domain layer: a small product ontology or a fine-tuned embedding model, now measured on the frozen held-out set rather than the 20 in-sample rows. Then add a cross-encoder reranker over the top ten candidates and calibrate the auto-select threshold on labelled decisions. The held-out miss points to vocabulary coverage first: an explicit `conduit bend → elbow` relation may be more effective than a reranker, so I would fix that before adding another model.
 
 ### Deliberately not included: long-term order memory
 

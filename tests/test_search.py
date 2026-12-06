@@ -37,6 +37,17 @@ def test_eval_is_twenty_of_twenty(engine):
     assert fails == []
 
 
+def test_heldout_queries_are_unique_and_known(repo):
+    queries = json.loads((ROOT / "eval" / "heldout_queries.json").read_text())
+    known_ids = {row["id"] for row in repo.all()}
+    query_texts = [item["query"] for item in queries]
+    expected_ids = [item["expected_id"] for item in queries]
+
+    assert len(queries) == 16
+    assert len(query_texts) == len(set(query_texts))
+    assert set(expected_ids) <= known_ids
+
+
 def test_ambiguous_query_needs_clarification(engine):
     decision = engine.decide("cable gland pg16", default_config())
     assert decision.status == "needs_clarification"

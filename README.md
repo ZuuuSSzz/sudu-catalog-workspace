@@ -57,7 +57,10 @@ Run the eval:
 
 ```bash
 python eval/run_eval.py
+python eval/run_heldout.py
 ```
+
+`run_heldout.py` reads the frozen `eval/heldout_queries.json`; it is deliberately not used for tuning.
 
 Run the tests:
 
@@ -75,7 +78,7 @@ state/          AgentState + add_shortlist_items reducer
 tools/          search_products, get_product_details, add_to_shortlist, view_shortlist
 services/       CatalogService wrapper, embeddings, hybrid scoring, output budget
 app/            settings + Streamlit fallback UI
-eval/           queries.json (supplied) + run_eval.py + results
+eval/           queries.json (supplied) + heldout_queries.json + run_eval.py/run_heldout.py + results
 catalog/        supplied backend (read-only)
 data/           supplied products.json (read-only)
 ```
@@ -151,6 +154,12 @@ Full per-query report: [`eval/results/latest.md`](eval/results/latest.md).
 | After one tuning change | **20/20** | none |
 
 The tuning change is the both-strategy semantic floor moving from 0.30 to 0.25. The write-up also records why 20/20 should be read as an in-sample number, not a claim of general superiority.
+
+### Held-out check
+
+`eval/run_heldout.py` runs a frozen 16-query paraphrase set that is not used for tuning. The supplied keyword service scores **12/16** top-1; the submitted hybrid scores **15/16** top-1, **15/16** top-3 and **16/16** top-5. The one miss is `25 mm conduit bend` (expected PVC Elbow 25mm, P-0059, ranked 5), a real vocabulary gap between “conduit bend” and “elbow”.
+
+An earlier exact-name smoke set scored 14/14 for both systems, so it was discarded as non-discriminating; only the paraphrase set is reported as held-out evidence. Full report: [`eval/results/heldout-latest.md`](eval/results/heldout-latest.md).
 
 ## Demo
 

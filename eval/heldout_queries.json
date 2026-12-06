@@ -1,0 +1,18 @@
+[
+  { "query": "washer for 12mm bolt", "expected_id": "P-0005" },
+  { "query": "cap head screw m8", "expected_id": "P-0006" },
+  { "query": "ethernet cable drum", "expected_id": "P-0015" },
+  { "query": "wall duct 25x16", "expected_id": "P-0020" },
+  { "query": "wire terminal 2.5", "expected_id": "P-0021" },
+  { "query": "cartridge fuse 100a", "expected_id": "P-0027" },
+  { "query": "56in ceiling fan", "expected_id": "P-0034" },
+  { "query": "24h time switch", "expected_id": "P-0036" },
+  { "query": "8 inch combination pliers", "expected_id": "P-0039" },
+  { "query": "two pack epoxy", "expected_id": "P-0056" },
+  { "query": "25 mm conduit bend", "expected_id": "P-0059" },
+  { "query": "garden tap half inch", "expected_id": "P-0060" },
+  { "query": "outdoor ip65 junction box", "expected_id": "0090013" },
+  { "query": "anti fog safety eyewear", "expected_id": "P-0051" },
+  { "query": "wireless door chime", "expected_id": "P-0035" },
+  { "query": "earth bar 100 amp", "expected_id": "0090012" }
+]
