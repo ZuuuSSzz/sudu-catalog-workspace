@@ -12,6 +12,15 @@ export interface CatalogFocus {
   query: string;
 }
 
+function categoryMatchesQuery(category: string, query: string) {
+  const q = query.toLowerCase();
+  const terms = category
+    .toLowerCase()
+    .split(/[^a-z]+/)
+    .filter((term) => term.length > 3);
+  return terms.some((term) => q.includes(term.replace(/s$/, "")));
+}
+
 interface CatalogViewProps {
   products: Product[];
   loading: boolean;
@@ -43,18 +52,29 @@ export function CatalogView({
 }: CatalogViewProps) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
+  const [categoryGroup, setCategoryGroup] = useState<string[]>([]);
   const [sort, setSort] = useState("relevance");
   const [inStock, setInStock] = useState(false);
 
   // An agent result set is a different mode from browsing a category.
   // Never let an old category filter hide the products the agent just found.
   useEffect(() => {
-    if (focus) setCategory("All");
+    if (focus) {
+      setCategory("All");
+      setCategoryGroup([]);
+    }
   }, [focus]);
 
   function chooseCategory(next: string) {
     if (focus) onClearFocus();
+    setCategoryGroup([]);
     setCategory(next);
+  }
+
+  function chooseCategories(next: string[]) {
+    if (focus) onClearFocus();
+    setCategory("All");
+    setCategoryGroup(next);
   }
 
   const categories = useMemo(
@@ -72,11 +92,14 @@ export function CatalogView({
 
   const focusCategories = useMemo(() => {
     if (!focus) return [];
-    const categories = new Set(
+    const represented = new Set(
       products.filter((product) => focus.ids.includes(product.id)).map((product) => product.category)
     );
-    return Array.from(categories).sort();
-  }, [focus, products]);
+    const mentioned = categories.filter(
+      (item) => item !== "All" && represented.has(item) && categoryMatchesQuery(item, focus.query)
+    );
+    return mentioned.length ? mentioned : Array.from(represented).sort();
+  }, [categories, focus, products]);
 
   const rows = useMemo(() => {
     let result = focus ? products.filter((p) => focus.ids.includes(p.id)) : [...products];
@@ -86,7 +109,10 @@ export function CatalogView({
         `${p.name} ${p.code} ${p.category} ${p.id}`.toLowerCase().includes(q)
       );
     }
-    if (category !== "All") result = result.filter((p) => p.category === category);
+    if (category !== "All" || categoryGroup.length) {
+      const activeCategories = categoryGroup.length ? categoryGroup : [category];
+      result = result.filter((p) => activeCategories.includes(p.category));
+    }
     if (inStock) result = result.filter((p) => p.stock !== null && p.stock > 0);
     if (focus) {
       const order = new Map(focus.ids.map((id, index) => [id, index]));
@@ -99,7 +125,7 @@ export function CatalogView({
       result.sort((a, b) => a.name.localeCompare(b.name));
     }
     return result;
-  }, [products, focus, query, category, inStock, sort]);
+  }, [products, focus, query, category, categoryGroup, inStock, sort]);
 
   function changeQuery(value: string) {
     setQuery(value);
@@ -186,12 +212,15 @@ export function CatalogView({
                 .map((item) => {
                   const meta = getCategoryMeta(item);
                   const Icon = meta.icon;
-                  const active = category === item;
+                  const active = category === item || categoryGroup.includes(item);
                   return (
                     <button
                       key={item}
                       type="button"
-                      onClick={() => chooseCategory(active ? "All" : item)}
+                      onClick={() => {
+                        if (!categoryGroup.length && category === item) chooseCategory("All");
+                        else chooseCategory(item);
+                      }}
                       className={cn(
                         "group relative overflow-hidden rounded-2xl bg-gradient-to-br p-3.5 text-left text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md",
                         meta.gradient,
@@ -219,6 +248,15 @@ export function CatalogView({
               <span className="font-medium">“{focus.query}”</span>
             </p>
             <div className="flex flex-wrap items-center gap-1.5">
+              {focusCategories.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => chooseCategories(focusCategories)}
+                  className="rounded-full border border-teal-300 bg-teal-600 px-2.5 py-1 text-[10px] font-semibold text-white transition hover:bg-teal-700"
+                >
+                  Browse {focusCategories.length === 2 ? "both" : "all"} ({focusCategories.reduce((sum, item) => sum + (categoryCounts.get(item) ?? 0), 0)})
+                </button>
+              )}
               {focusCategories.map((item) => (
                 <button
                   key={item}
@@ -244,12 +282,13 @@ export function CatalogView({
           <p className="text-xs text-slate-500">
             Showing <span className="font-semibold text-slate-800">{rows.length}</span> of {products.length}
           </p>
-          {(query || category !== "All" || inStock) && (
+          {(query || category !== "All" || categoryGroup.length > 0 || inStock) && (
             <button
               type="button"
               onClick={() => {
                 setQuery("");
                 setCategory("All");
+                setCategoryGroup([]);
                 setInStock(false);
               }}
               className="text-[11px] font-medium text-slate-400 hover:text-slate-700"
