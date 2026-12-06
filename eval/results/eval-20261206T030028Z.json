@@ -1,0 +1,855 @@
+{
+  "timestamp": "20261206T030028Z",
+  "before": "v2_aliases_before",
+  "after": "v3_tuned_after",
+  "change": "lower the both-strategy semantic floor from 0.30 to 0.25",
+  "summaries": {
+    "service_keyword": {
+      "accuracy": 10,
+      "total": 20,
+      "failing_queries": [
+        "armoured cable 6mm",
+        "TORQMAX",
+        "wd40",
+        "elcb",
+        "hard hat with vents",
+        "rust loosener can",
+        "disposable hand protection",
+        "fluorescent worker jacket",
+        "spike arrestor for switchboard",
+        "dynabolt"
+      ]
+    },
+    "v1_initial": {
+      "accuracy": 17,
+      "total": 20,
+      "failing_queries": [
+        "TORQMAX",
+        "rust loosener can",
+        "dynabolt"
+      ]
+    },
+    "v2_aliases_before": {
+      "accuracy": 19,
+      "total": 20,
+      "failing_queries": [
+        "TORQMAX"
+      ]
+    },
+    "v3_tuned_after": {
+      "accuracy": 20,
+      "total": 20,
+      "failing_queries": []
+    }
+  },
+  "runs": {
+    "service_keyword": [
+      {
+        "query": "hex bolt m12 50",
+        "expected_id": "P-0001",
+        "top1_id": "P-0001",
+        "top1_name": "Hex Bolt M12 x 50mm",
+        "passed": true,
+        "score": null,
+        "semantic": null,
+        "keyword": null
+      },
+      {
+        "query": "FST-HB-M12X50",
+        "expected_id": "P-0001",
+        "top1_id": "P-0001",
+        "top1_name": "Hex Bolt M12 x 50mm",
+        "passed": true,
+        "score": null,
+        "semantic": null,
+        "keyword": null
+      },
+      {
+        "query": "18 watt led panel",
+        "expected_id": "P-0032",
+        "top1_id": "P-0032",
+        "top1_name": "LED Panel Light 18W",
+        "passed": true,
+        "score": null,
+        "semantic": null,
+        "keyword": null
+      },
+      {
+        "query": "heavy duty galvanised hex bolt m12",
+        "expected_id": "P-0002",
+        "top1_id": "P-0002",
+        "top1_name": "Hex Bolt M12 x 50mm HD",
+        "passed": true,
+        "score": null,
+        "semantic": null,
+        "keyword": null
+      },
+      {
+        "query": "CBL-PVC-25",
+        "expected_id": "P-0011",
+        "top1_id": "P-0011",
+        "top1_name": "PVC Cable 2.5mm",
+        "passed": true,
+        "score": null,
+        "semantic": null,
+        "keyword": null
+      },
+      {
+        "query": "mcb 63 amp c curve",
+        "expected_id": "P-0024",
+        "top1_id": "P-0024",
+        "top1_name": "MCB 63A Curve C",
+        "passed": true,
+        "score": null,
+        "semantic": null,
+        "keyword": null
+      },
+      {
+        "query": "armoured cable 6mm",
+        "expected_id": "P-0022",
+        "top1_id": "P-0013",
+        "top1_name": "Armoured Cable 4.0mm",
+        "passed": false,
+        "score": null,
+        "semantic": null,
+        "keyword": null
+      },
+      {
+        "query": "brass cable gland pg16",
+        "expected_id": "P-0018",
+        "top1_id": "P-0018",
+        "top1_name": "Cable Gland PG16",
+        "passed": true,
+        "score": null,
+        "semantic": null,
+        "keyword": null
+      },
+      {
+        "query": "TORQMAX",
+        "expected_id": "P-0043",
+        "top1_id": "P-0042",
+        "top1_name": "TORQMAX",
+        "passed": false,
+        "score": null,
+        "semantic": null,
+        "keyword": null
+      },
+      {
+        "query": "wd40",
+        "expected_id": "P-0055",
+        "top1_id": null,
+        "top1_name": null,
+        "passed": false,
+        "score": null,
+        "semantic": null,
+        "keyword": null
+      },
+      {
+        "query": "elcb",
+        "expected_id": "P-0026",
+        "top1_id": null,
+        "top1_name": null,
+        "passed": false,
+        "score": null,
+        "semantic": null,
+        "keyword": null
+      },
+      {
+        "query": "hard hat with vents",
+        "expected_id": "P-0049",
+        "top1_id": "P-0016",
+        "top1_name": "Coaxial Cable RG6",
+        "passed": false,
+        "score": null,
+        "semantic": null,
+        "keyword": null
+      },
+      {
+        "query": "rust loosener can",
+        "expected_id": "P-0055",
+        "top1_id": "P-0061",
+        "top1_name": "Gate Valve 50mm",
+        "passed": false,
+        "score": null,
+        "semantic": null,
+        "keyword": null
+      },
+      {
+        "query": "disposable hand protection",
+        "expected_id": "P-0050",
+        "top1_id": "P-0029",
+        "top1_name": "Surge Protection Device Type 2 40kA",
+        "passed": false,
+        "score": null,
+        "semantic": null,
+        "keyword": null
+      },
+      {
+        "query": "fluorescent worker jacket",
+        "expected_id": "P-0052",
+        "top1_id": null,
+        "top1_name": null,
+        "passed": false,
+        "score": null,
+        "semantic": null,
+        "keyword": null
+      },
+      {
+        "query": "spike arrestor for switchboard",
+        "expected_id": "P-0029",
+        "top1_id": "P-0002",
+        "top1_name": "Hex Bolt M12 x 50mm HD",
+        "passed": false,
+        "score": null,
+        "semantic": null,
+        "keyword": null
+      },
+      {
+        "query": "dynabolt",
+        "expected_id": "P-0007",
+        "top1_id": null,
+        "top1_name": null,
+        "passed": false,
+        "score": null,
+        "semantic": null,
+        "keyword": null
+      },
+      {
+        "query": "tape measure 5m",
+        "expected_id": "P-0041",
+        "top1_id": "P-0041",
+        "top1_name": "Measuring Tape 5m",
+        "passed": true,
+        "score": null,
+        "semantic": null,
+        "keyword": null
+      },
+      {
+        "query": "8 way distribution board",
+        "expected_id": "P-0028",
+        "top1_id": "P-0028",
+        "top1_name": "Distribution Board 8 Way SPN",
+        "passed": true,
+        "score": null,
+        "semantic": null,
+        "keyword": null
+      },
+      {
+        "query": "steel toe boots size 7",
+        "expected_id": "P-0053",
+        "top1_id": "P-0053",
+        "top1_name": "Safety Boots Size 7",
+        "passed": true,
+        "score": null,
+        "semantic": null,
+        "keyword": null
+      }
+    ],
+    "v1_initial": [
+      {
+        "query": "hex bolt m12 50",
+        "expected_id": "P-0001",
+        "top1_id": "P-0001",
+        "top1_name": "Hex Bolt M12 x 50mm",
+        "passed": true,
+        "score": 0.8357,
+        "semantic": 0.7559,
+        "keyword": 0.6
+      },
+      {
+        "query": "FST-HB-M12X50",
+        "expected_id": "P-0001",
+        "top1_id": "P-0001",
+        "top1_name": "Hex Bolt M12 x 50mm",
+        "passed": true,
+        "score": 1.0,
+        "semantic": 0.5118,
+        "keyword": 1.0
+      },
+      {
+        "query": "18 watt led panel",
+        "expected_id": "P-0032",
+        "top1_id": "P-0032",
+        "top1_name": "LED Panel Light 18W",
+        "passed": true,
+        "score": 0.8471,
+        "semantic": 0.7152,
+        "keyword": 0.675
+      },
+      {
+        "query": "heavy duty galvanised hex bolt m12",
+        "expected_id": "P-0002",
+        "top1_id": "P-0002",
+        "top1_name": "Hex Bolt M12 x 50mm HD",
+        "passed": true,
+        "score": 0.8437,
+        "semantic": 0.7499,
+        "keyword": 0.625
+      },
+      {
+        "query": "CBL-PVC-25",
+        "expected_id": "P-0011",
+        "top1_id": "P-0011",
+        "top1_name": "PVC Cable 2.5mm",
+        "passed": true,
+        "score": 1.0,
+        "semantic": 0.5195,
+        "keyword": 1.0
+      },
+      {
+        "query": "mcb 63 amp c curve",
+        "expected_id": "P-0024",
+        "top1_id": "P-0024",
+        "top1_name": "MCB 63A Curve C",
+        "passed": true,
+        "score": 0.8822,
+        "semantic": 0.7258,
+        "keyword": 0.74
+      },
+      {
+        "query": "armoured cable 6mm",
+        "expected_id": "P-0022",
+        "top1_id": "P-0022",
+        "top1_name": "Armoured Cable 6.0mm",
+        "passed": true,
+        "score": 1.0,
+        "semantic": 0.7091,
+        "keyword": 1.0
+      },
+      {
+        "query": "brass cable gland pg16",
+        "expected_id": "P-0018",
+        "top1_id": "P-0018",
+        "top1_name": "Cable Gland PG16",
+        "passed": true,
+        "score": 0.8939,
+        "semantic": 0.7287,
+        "keyword": 0.7625
+      },
+      {
+        "query": "TORQMAX",
+        "expected_id": "P-0043",
+        "top1_id": "P-0042",
+        "top1_name": "TORQMAX",
+        "passed": false,
+        "score": 0.9151,
+        "semantic": 0.6547,
+        "keyword": 0.9
+      },
+      {
+        "query": "wd40",
+        "expected_id": "P-0055",
+        "top1_id": "P-0055",
+        "top1_name": "WD-40/400ML",
+        "passed": true,
+        "score": 0.7871,
+        "semantic": 0.4711,
+        "keyword": 0.84
+      },
+      {
+        "query": "elcb",
+        "expected_id": "P-0026",
+        "top1_id": "P-0026",
+        "top1_name": "RCCB 40A 30mA",
+        "passed": true,
+        "score": 0.2001,
+        "semantic": 0.3637,
+        "keyword": 0.0
+      },
+      {
+        "query": "hard hat with vents",
+        "expected_id": "P-0049",
+        "top1_id": "P-0049",
+        "top1_name": "Safety Helmet Vented",
+        "passed": true,
+        "score": 0.4037,
+        "semantic": 0.5159,
+        "keyword": 0.2667
+      },
+      {
+        "query": "rust loosener can",
+        "expected_id": "P-0055",
+        "top1_id": "P-0043",
+        "top1_name": "Torque Wrench 1/2 inch Drive 40-210Nm",
+        "passed": false,
+        "score": 0.1553,
+        "semantic": 0.2824,
+        "keyword": 0.0
+      },
+      {
+        "query": "disposable hand protection",
+        "expected_id": "P-0050",
+        "top1_id": "P-0050",
+        "top1_name": "Nitrile Gloves Box 100",
+        "passed": true,
+        "score": 0.2386,
+        "semantic": 0.4338,
+        "keyword": 0.0
+      },
+      {
+        "query": "fluorescent worker jacket",
+        "expected_id": "P-0052",
+        "top1_id": "P-0052",
+        "top1_name": "High Visibility Vest",
+        "passed": true,
+        "score": 0.1739,
+        "semantic": 0.3162,
+        "keyword": 0.0
+      },
+      {
+        "query": "spike arrestor for switchboard",
+        "expected_id": "P-0029",
+        "top1_id": "P-0029",
+        "top1_name": "Surge Protection Device Type 2 40kA",
+        "passed": true,
+        "score": 0.206,
+        "semantic": 0.3746,
+        "keyword": 0.0
+      },
+      {
+        "query": "dynabolt",
+        "expected_id": "P-0007",
+        "top1_id": "P-0043",
+        "top1_name": "Torque Wrench 1/2 inch Drive 40-210Nm",
+        "passed": false,
+        "score": 0.1492,
+        "semantic": 0.2713,
+        "keyword": 0.0
+      },
+      {
+        "query": "tape measure 5m",
+        "expected_id": "P-0041",
+        "top1_id": "P-0041",
+        "top1_name": "Measuring Tape 5m",
+        "passed": true,
+        "score": 0.8265,
+        "semantic": 0.6846,
+        "keyword": 0.6667
+      },
+      {
+        "query": "8 way distribution board",
+        "expected_id": "P-0028",
+        "top1_id": "P-0028",
+        "top1_name": "Distribution Board 8 Way SPN",
+        "passed": true,
+        "score": 0.8755,
+        "semantic": 0.6646,
+        "keyword": 0.8
+      },
+      {
+        "query": "steel toe boots size 7",
+        "expected_id": "P-0053",
+        "top1_id": "P-0053",
+        "top1_name": "Safety Boots Size 7",
+        "passed": true,
+        "score": 0.818,
+        "semantic": 0.6745,
+        "keyword": 0.66
+      }
+    ],
+    "v2_aliases_before": [
+      {
+        "query": "hex bolt m12 50",
+        "expected_id": "P-0001",
+        "top1_id": "P-0001",
+        "top1_name": "Hex Bolt M12 x 50mm",
+        "passed": true,
+        "score": 0.8357,
+        "semantic": 0.7559,
+        "keyword": 0.6
+      },
+      {
+        "query": "FST-HB-M12X50",
+        "expected_id": "P-0001",
+        "top1_id": "P-0001",
+        "top1_name": "Hex Bolt M12 x 50mm",
+        "passed": true,
+        "score": 1.0,
+        "semantic": 0.5118,
+        "keyword": 1.0
+      },
+      {
+        "query": "18 watt led panel",
+        "expected_id": "P-0032",
+        "top1_id": "P-0032",
+        "top1_name": "LED Panel Light 18W",
+        "passed": true,
+        "score": 0.8471,
+        "semantic": 0.7152,
+        "keyword": 0.675
+      },
+      {
+        "query": "heavy duty galvanised hex bolt m12",
+        "expected_id": "P-0002",
+        "top1_id": "P-0002",
+        "top1_name": "Hex Bolt M12 x 50mm HD",
+        "passed": true,
+        "score": 0.8437,
+        "semantic": 0.7499,
+        "keyword": 0.625
+      },
+      {
+        "query": "CBL-PVC-25",
+        "expected_id": "P-0011",
+        "top1_id": "P-0011",
+        "top1_name": "PVC Cable 2.5mm",
+        "passed": true,
+        "score": 1.0,
+        "semantic": 0.5195,
+        "keyword": 1.0
+      },
+      {
+        "query": "mcb 63 amp c curve",
+        "expected_id": "P-0024",
+        "top1_id": "P-0024",
+        "top1_name": "MCB 63A Curve C",
+        "passed": true,
+        "score": 0.8822,
+        "semantic": 0.7258,
+        "keyword": 0.74
+      },
+      {
+        "query": "armoured cable 6mm",
+        "expected_id": "P-0022",
+        "top1_id": "P-0022",
+        "top1_name": "Armoured Cable 6.0mm",
+        "passed": true,
+        "score": 1.0,
+        "semantic": 0.7091,
+        "keyword": 1.0
+      },
+      {
+        "query": "brass cable gland pg16",
+        "expected_id": "P-0018",
+        "top1_id": "P-0018",
+        "top1_name": "Cable Gland PG16",
+        "passed": true,
+        "score": 0.8939,
+        "semantic": 0.7287,
+        "keyword": 0.7625
+      },
+      {
+        "query": "TORQMAX",
+        "expected_id": "P-0043",
+        "top1_id": "P-0042",
+        "top1_name": "TORQMAX",
+        "passed": false,
+        "score": 0.9151,
+        "semantic": 0.6547,
+        "keyword": 0.9
+      },
+      {
+        "query": "wd40",
+        "expected_id": "P-0055",
+        "top1_id": "P-0055",
+        "top1_name": "WD-40/400ML",
+        "passed": true,
+        "score": 0.7602,
+        "semantic": 0.6887,
+        "keyword": 0.5143
+      },
+      {
+        "query": "elcb",
+        "expected_id": "P-0026",
+        "top1_id": "P-0026",
+        "top1_name": "RCCB 40A 30mA",
+        "passed": true,
+        "score": 0.6867,
+        "semantic": 0.6212,
+        "keyword": 0.4333
+      },
+      {
+        "query": "hard hat with vents",
+        "expected_id": "P-0049",
+        "top1_id": "P-0049",
+        "top1_name": "Safety Helmet Vented",
+        "passed": true,
+        "score": 0.7296,
+        "semantic": 0.661,
+        "keyword": 0.48
+      },
+      {
+        "query": "rust loosener can",
+        "expected_id": "P-0055",
+        "top1_id": "P-0055",
+        "top1_name": "WD-40/400ML",
+        "passed": true,
+        "score": 0.393,
+        "semantic": 0.4895,
+        "keyword": 0.275
+      },
+      {
+        "query": "disposable hand protection",
+        "expected_id": "P-0050",
+        "top1_id": "P-0050",
+        "top1_name": "Nitrile Gloves Box 100",
+        "passed": true,
+        "score": 0.6446,
+        "semantic": 0.6374,
+        "keyword": 0.32
+      },
+      {
+        "query": "fluorescent worker jacket",
+        "expected_id": "P-0052",
+        "top1_id": "P-0052",
+        "top1_name": "High Visibility Vest",
+        "passed": true,
+        "score": 0.5293,
+        "semantic": 0.4279,
+        "keyword": 0.32
+      },
+      {
+        "query": "spike arrestor for switchboard",
+        "expected_id": "P-0029",
+        "top1_id": "P-0029",
+        "top1_name": "Surge Protection Device Type 2 40kA",
+        "passed": true,
+        "score": 0.684,
+        "semantic": 0.6378,
+        "keyword": 0.4071
+      },
+      {
+        "query": "dynabolt",
+        "expected_id": "P-0007",
+        "top1_id": "P-0007",
+        "top1_name": "Anchor Bolt 10 x 100mm",
+        "passed": true,
+        "score": 0.7334,
+        "semantic": 0.6414,
+        "keyword": 0.5125
+      },
+      {
+        "query": "tape measure 5m",
+        "expected_id": "P-0041",
+        "top1_id": "P-0041",
+        "top1_name": "Measuring Tape 5m",
+        "passed": true,
+        "score": 0.8265,
+        "semantic": 0.6846,
+        "keyword": 0.6667
+      },
+      {
+        "query": "8 way distribution board",
+        "expected_id": "P-0028",
+        "top1_id": "P-0028",
+        "top1_name": "Distribution Board 8 Way SPN",
+        "passed": true,
+        "score": 0.8755,
+        "semantic": 0.6646,
+        "keyword": 0.8
+      },
+      {
+        "query": "steel toe boots size 7",
+        "expected_id": "P-0053",
+        "top1_id": "P-0053",
+        "top1_name": "Safety Boots Size 7",
+        "passed": true,
+        "score": 0.8229,
+        "semantic": 0.6917,
+        "keyword": 0.65
+      }
+    ],
+    "v3_tuned_after": [
+      {
+        "query": "hex bolt m12 50",
+        "expected_id": "P-0001",
+        "top1_id": "P-0001",
+        "top1_name": "Hex Bolt M12 x 50mm",
+        "passed": true,
+        "score": 0.8357,
+        "semantic": 0.7559,
+        "keyword": 0.6
+      },
+      {
+        "query": "FST-HB-M12X50",
+        "expected_id": "P-0001",
+        "top1_id": "P-0001",
+        "top1_name": "Hex Bolt M12 x 50mm",
+        "passed": true,
+        "score": 1.0,
+        "semantic": 0.5118,
+        "keyword": 1.0
+      },
+      {
+        "query": "18 watt led panel",
+        "expected_id": "P-0032",
+        "top1_id": "P-0032",
+        "top1_name": "LED Panel Light 18W",
+        "passed": true,
+        "score": 0.8471,
+        "semantic": 0.7152,
+        "keyword": 0.675
+      },
+      {
+        "query": "heavy duty galvanised hex bolt m12",
+        "expected_id": "P-0002",
+        "top1_id": "P-0002",
+        "top1_name": "Hex Bolt M12 x 50mm HD",
+        "passed": true,
+        "score": 0.8437,
+        "semantic": 0.7499,
+        "keyword": 0.625
+      },
+      {
+        "query": "CBL-PVC-25",
+        "expected_id": "P-0011",
+        "top1_id": "P-0011",
+        "top1_name": "PVC Cable 2.5mm",
+        "passed": true,
+        "score": 1.0,
+        "semantic": 0.5195,
+        "keyword": 1.0
+      },
+      {
+        "query": "mcb 63 amp c curve",
+        "expected_id": "P-0024",
+        "top1_id": "P-0024",
+        "top1_name": "MCB 63A Curve C",
+        "passed": true,
+        "score": 0.8822,
+        "semantic": 0.7258,
+        "keyword": 0.74
+      },
+      {
+        "query": "armoured cable 6mm",
+        "expected_id": "P-0022",
+        "top1_id": "P-0022",
+        "top1_name": "Armoured Cable 6.0mm",
+        "passed": true,
+        "score": 1.0,
+        "semantic": 0.7091,
+        "keyword": 1.0
+      },
+      {
+        "query": "brass cable gland pg16",
+        "expected_id": "P-0018",
+        "top1_id": "P-0018",
+        "top1_name": "Cable Gland PG16",
+        "passed": true,
+        "score": 0.8939,
+        "semantic": 0.7287,
+        "keyword": 0.7625
+      },
+      {
+        "query": "TORQMAX",
+        "expected_id": "P-0043",
+        "top1_id": "P-0043",
+        "top1_name": "Torque Wrench 1/2 inch Drive 40-210Nm",
+        "passed": true,
+        "score": 1.0,
+        "semantic": 0.2887,
+        "keyword": 1.0
+      },
+      {
+        "query": "wd40",
+        "expected_id": "P-0055",
+        "top1_id": "P-0055",
+        "top1_name": "WD-40/400ML",
+        "passed": true,
+        "score": 0.7602,
+        "semantic": 0.6887,
+        "keyword": 0.5143
+      },
+      {
+        "query": "elcb",
+        "expected_id": "P-0026",
+        "top1_id": "P-0026",
+        "top1_name": "RCCB 40A 30mA",
+        "passed": true,
+        "score": 0.6867,
+        "semantic": 0.6212,
+        "keyword": 0.4333
+      },
+      {
+        "query": "hard hat with vents",
+        "expected_id": "P-0049",
+        "top1_id": "P-0049",
+        "top1_name": "Safety Helmet Vented",
+        "passed": true,
+        "score": 0.7296,
+        "semantic": 0.661,
+        "keyword": 0.48
+      },
+      {
+        "query": "rust loosener can",
+        "expected_id": "P-0055",
+        "top1_id": "P-0055",
+        "top1_name": "WD-40/400ML",
+        "passed": true,
+        "score": 0.393,
+        "semantic": 0.4895,
+        "keyword": 0.275
+      },
+      {
+        "query": "disposable hand protection",
+        "expected_id": "P-0050",
+        "top1_id": "P-0050",
+        "top1_name": "Nitrile Gloves Box 100",
+        "passed": true,
+        "score": 0.6446,
+        "semantic": 0.6374,
+        "keyword": 0.32
+      },
+      {
+        "query": "fluorescent worker jacket",
+        "expected_id": "P-0052",
+        "top1_id": "P-0052",
+        "top1_name": "High Visibility Vest",
+        "passed": true,
+        "score": 0.5293,
+        "semantic": 0.4279,
+        "keyword": 0.32
+      },
+      {
+        "query": "spike arrestor for switchboard",
+        "expected_id": "P-0029",
+        "top1_id": "P-0029",
+        "top1_name": "Surge Protection Device Type 2 40kA",
+        "passed": true,
+        "score": 0.684,
+        "semantic": 0.6378,
+        "keyword": 0.4071
+      },
+      {
+        "query": "dynabolt",
+        "expected_id": "P-0007",
+        "top1_id": "P-0007",
+        "top1_name": "Anchor Bolt 10 x 100mm",
+        "passed": true,
+        "score": 0.7334,
+        "semantic": 0.6414,
+        "keyword": 0.5125
+      },
+      {
+        "query": "tape measure 5m",
+        "expected_id": "P-0041",
+        "top1_id": "P-0041",
+        "top1_name": "Measuring Tape 5m",
+        "passed": true,
+        "score": 0.8265,
+        "semantic": 0.6846,
+        "keyword": 0.6667
+      },
+      {
+        "query": "8 way distribution board",
+        "expected_id": "P-0028",
+        "top1_id": "P-0028",
+        "top1_name": "Distribution Board 8 Way SPN",
+        "passed": true,
+        "score": 0.8755,
+        "semantic": 0.6646,
+        "keyword": 0.8
+      },
+      {
+        "query": "steel toe boots size 7",
+        "expected_id": "P-0053",
+        "top1_id": "P-0053",
+        "top1_name": "Safety Boots Size 7",
+        "passed": true,
+        "score": 0.8229,
+        "semantic": 0.6917,
+        "keyword": 0.65
+      }
+    ]
+  }
+}

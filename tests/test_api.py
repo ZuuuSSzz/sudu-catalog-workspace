@@ -2,7 +2,7 @@ from fastapi.testclient import TestClient
 
 import api.main as api_main
 from agent import build_agent
-from api.main import app, _added_shortlist_lines
+from api.main import app, _added_shortlist_lines, _merge_results
 
 client = TestClient(app)
 
@@ -47,6 +47,21 @@ def test_added_shortlist_lines():
         ("P-0018", 3),
     ]
     assert _added_shortlist_lines(after, after) == []
+
+
+def test_merge_results_combines_parallel_searches():
+    payloads = [
+        {"status": "selected", "results": [{"id": "P-0004", "name": "Hex Nut M12"}]},
+        {
+            "status": "needs_clarification",
+            "results": [
+                {"id": "P-0048", "name": "Safety Helmet"},
+                {"id": "P-0004", "name": "Hex Nut M12"},
+            ],
+        },
+    ]
+    merged = _merge_results(payloads)
+    assert [row["id"] for row in merged] == ["P-0004", "P-0048"]
 
 
 def test_state_endpoint():

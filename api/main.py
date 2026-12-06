@@ -105,6 +105,42 @@ def _added_shortlist_lines(before: List[Dict[str, Any]], after: List[Dict[str, A
     return added
 
 
+def _tool_payloads(messages: List[Any]) -> List[Dict[str, Any]]:
+    last_human = -1
+    for index, message in enumerate(messages):
+        if getattr(message, "type", "") == "human":
+            last_human = index
+    payloads: List[Dict[str, Any]] = []
+    for message in messages[last_human + 1 :]:
+        if getattr(message, "type", "") != "tool":
+            continue
+        content = getattr(message, "content", "")
+        if not isinstance(content, str):
+            continue
+        try:
+            payload = json.loads(content)
+        except Exception:
+            continue
+        if isinstance(payload, dict) and "status" in payload:
+            payloads.append(payload)
+    return payloads
+
+
+def _merge_results(payloads: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    merged: List[Dict[str, Any]] = []
+    seen: set[str] = set()
+    for payload in payloads:
+        for row in payload.get("results") or []:
+            if not isinstance(row, dict):
+                continue
+            product_id = str(row.get("id") or "")
+            if not product_id or product_id in seen:
+                continue
+            seen.add(product_id)
+            merged.append(row)
+    return merged
+
+
 def _latest_tool_payload(messages: List[Any]) -> Dict[str, Any]:
     last_human = -1
     for index, message in enumerate(messages):
@@ -173,14 +209,25 @@ async def chat(request: ChatRequest) -> ChatResponse:
         reply = "I could not produce a response. Please try again."
 
     payload = _latest_tool_payload(messages)
+    payloads = _tool_payloads(messages)
+    results = _merge_results(payloads)
     state = agent.get_state(config).values or {}
     shortlist = _shortlist_items(state.get("shortlist"))
     added = _added_shortlist_lines(before_shortlist, shortlist)
 
+    # A turn can search for more than one product (e.g. "nut and helmet").
+    # Keep every returned id in provenance so a later add is not rejected
+    # because the second search overwrote last_search_ids.
+    if results:
+        agent.update_state(
+            config,
+            {"last_search_ids": [str(row.get("id")) for row in results if row.get("id")]},
+        )
+
     return ChatResponse(
         reply=reply,
         status=payload.get("status"),
-        results=payload.get("results") or [],
+        results=results,
         selected_product=state.get("selected_product"),
         shortlist=shortlist,
         added_to_shortlist=added,

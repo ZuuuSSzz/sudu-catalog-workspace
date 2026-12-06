@@ -22,6 +22,7 @@ def test_search_selects_one_product_and_updates_state():
     result = run_async(search_products.coroutine(query="CBL-PVC-25", state={}, tool_call_id="t2"))
     payload = json.loads(result.update["messages"][0].content)
     assert payload["status"] == "selected"
+    assert len(payload["results"]) == 1
     assert result.update["selected_product"]["id"] == "P-0011"
 
 

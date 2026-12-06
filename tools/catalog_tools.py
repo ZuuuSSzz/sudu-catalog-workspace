@@ -42,10 +42,17 @@ async def search_products(
     """
     decision = await asyncio.to_thread(get_engine().decide, query, default_config())
 
+    if decision.status == "selected":
+        result_hits = decision.hits[:1]
+    elif decision.status == "needs_clarification":
+        result_hits = decision.hits
+    else:
+        result_hits = []
+
     results = [
         compact_product(hit.product, include_description=False)
-        for hit in decision.hits
-    ] if decision.status != "no_results" else []
+        for hit in result_hits
+    ]
     ids = [row["id"] for row in results]
 
     payload: Dict[str, Any] = {
