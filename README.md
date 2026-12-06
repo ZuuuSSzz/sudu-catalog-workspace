@@ -21,7 +21,7 @@ cp .env.example .env
 Run the app (FastAPI serves the prebuilt React UI):
 
 ```bash
-uvicorn api.main:app --host 0.0.0.0 --port 8000
+uvicorn api.main:app --host 127.0.0.1 --port 8000
 ```
 
 Open http://localhost:8000.

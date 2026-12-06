@@ -1,0 +1,331 @@
+{
+  "timestamp": "20261206T103756Z",
+  "label": "heldout",
+  "query_file": "eval/heldout_queries.json",
+  "locked": true,
+  "config": {
+    "use_aliases": true,
+    "both_semantic_floor": 0.25,
+    "weight_semantic": 0.55,
+    "weight_keyword": 0.45
+  },
+  "summaries": {
+    "service_keyword": {
+      "top1": 12,
+      "top3": 13,
+      "top5": 13,
+      "total": 16,
+      "mrr": 0.809,
+      "failing_queries": [
+        "washer for 12mm bolt",
+        "ethernet cable drum",
+        "8 inch combination pliers",
+        "25 mm conduit bend"
+      ]
+    },
+    "v3_current": {
+      "top1": 15,
+      "top3": 15,
+      "top5": 16,
+      "total": 16,
+      "mrr": 0.95,
+      "failing_queries": [
+        "25 mm conduit bend"
+      ]
+    }
+  },
+  "runs": {
+    "service_keyword": [
+      {
+        "query": "washer for 12mm bolt",
+        "expected_id": "P-0005",
+        "rank": 6,
+        "top1_id": "P-0002",
+        "top1_name": "Hex Bolt M12 x 50mm HD",
+        "score": null
+      },
+      {
+        "query": "cap head screw m8",
+        "expected_id": "P-0006",
+        "rank": 1,
+        "top1_id": "P-0006",
+        "top1_name": "Socket Screw M8 x 25mm",
+        "score": null
+      },
+      {
+        "query": "ethernet cable drum",
+        "expected_id": "P-0015",
+        "rank": 6,
+        "top1_id": "P-0010",
+        "top1_name": "PVC Cable 1.5mm",
+        "score": null
+      },
+      {
+        "query": "wall duct 25x16",
+        "expected_id": "P-0020",
+        "rank": 1,
+        "top1_id": "P-0020",
+        "top1_name": "Cable Trunking 25 x 16mm",
+        "score": null
+      },
+      {
+        "query": "wire terminal 2.5",
+        "expected_id": "P-0021",
+        "rank": 1,
+        "top1_id": "P-0021",
+        "top1_name": "Cable Lug 2.5mm",
+        "score": null
+      },
+      {
+        "query": "cartridge fuse 100a",
+        "expected_id": "P-0027",
+        "rank": 1,
+        "top1_id": "P-0027",
+        "top1_name": "HRC Fuse 100A",
+        "score": null
+      },
+      {
+        "query": "56in ceiling fan",
+        "expected_id": "P-0034",
+        "rank": 1,
+        "top1_id": "P-0034",
+        "top1_name": "Ceiling Fan 56 inch",
+        "score": null
+      },
+      {
+        "query": "24h time switch",
+        "expected_id": "P-0036",
+        "rank": 1,
+        "top1_id": "P-0036",
+        "top1_name": "Digital Timer 24 Hour",
+        "score": null
+      },
+      {
+        "query": "8 inch combination pliers",
+        "expected_id": "P-0039",
+        "rank": 2,
+        "top1_id": "P-0038",
+        "top1_name": "Spanner Set 8-24mm",
+        "score": null
+      },
+      {
+        "query": "two pack epoxy",
+        "expected_id": "P-0056",
+        "rank": 1,
+        "top1_id": "P-0056",
+        "top1_name": "Two Part Epoxy Adhesive",
+        "score": null
+      },
+      {
+        "query": "25 mm conduit bend",
+        "expected_id": "P-0059",
+        "rank": 9,
+        "top1_id": "P-0011",
+        "top1_name": "PVC Cable 2.5mm",
+        "score": null
+      },
+      {
+        "query": "garden tap half inch",
+        "expected_id": "P-0060",
+        "rank": 1,
+        "top1_id": "P-0060",
+        "top1_name": "Bib Tap 1/2 inch",
+        "score": null
+      },
+      {
+        "query": "outdoor ip65 junction box",
+        "expected_id": "0090013",
+        "rank": 1,
+        "top1_id": "0090013",
+        "top1_name": "Weatherproof Enclosure IP65",
+        "score": null
+      },
+      {
+        "query": "anti fog safety eyewear",
+        "expected_id": "P-0051",
+        "rank": 1,
+        "top1_id": "P-0051",
+        "top1_name": "Safety Goggles Clear",
+        "score": null
+      },
+      {
+        "query": "wireless door chime",
+        "expected_id": "P-0035",
+        "rank": 1,
+        "top1_id": "P-0035",
+        "top1_name": "Wireless Door Bell",
+        "score": null
+      },
+      {
+        "query": "earth bar 100 amp",
+        "expected_id": "0090012",
+        "rank": 1,
+        "top1_id": "0090012",
+        "top1_name": "Copper Busbar 100A",
+        "score": null
+      }
+    ],
+    "v3_current": [
+      {
+        "query": "washer for 12mm bolt",
+        "expected_id": "P-0005",
+        "rank": 1,
+        "top1_id": "P-0005",
+        "top1_name": "Flat Washer M12",
+        "score": 0.4179,
+        "semantic": 0.5416,
+        "keyword": 0.2667
+      },
+      {
+        "query": "cap head screw m8",
+        "expected_id": "P-0006",
+        "rank": 1,
+        "top1_id": "P-0006",
+        "top1_name": "Socket Screw M8 x 25mm",
+        "score": 0.7605,
+        "semantic": 0.5985,
+        "keyword": 0.625
+      },
+      {
+        "query": "ethernet cable drum",
+        "expected_id": "P-0015",
+        "rank": 1,
+        "top1_id": "P-0015",
+        "top1_name": "Cat6 Network Cable 305m Box",
+        "score": 0.341,
+        "semantic": 0.4017,
+        "keyword": 0.2667
+      },
+      {
+        "query": "wall duct 25x16",
+        "expected_id": "P-0020",
+        "rank": 1,
+        "top1_id": "P-0020",
+        "top1_name": "Cable Trunking 25 x 16mm",
+        "score": 0.2834,
+        "semantic": 0.338,
+        "keyword": 0.2167
+      },
+      {
+        "query": "wire terminal 2.5",
+        "expected_id": "P-0021",
+        "rank": 1,
+        "top1_id": "P-0021",
+        "top1_name": "Cable Lug 2.5mm",
+        "score": 0.6199,
+        "semantic": 0.5134,
+        "keyword": 0.4167
+      },
+      {
+        "query": "cartridge fuse 100a",
+        "expected_id": "P-0027",
+        "rank": 1,
+        "top1_id": "P-0027",
+        "top1_name": "HRC Fuse 100A",
+        "score": 0.8789,
+        "semantic": 0.7662,
+        "keyword": 0.6833
+      },
+      {
+        "query": "56in ceiling fan",
+        "expected_id": "P-0034",
+        "rank": 1,
+        "top1_id": "P-0034",
+        "top1_name": "Ceiling Fan 56 inch",
+        "score": 0.8162,
+        "semantic": 0.6658,
+        "keyword": 0.6667
+      },
+      {
+        "query": "24h time switch",
+        "expected_id": "P-0036",
+        "rank": 1,
+        "top1_id": "P-0036",
+        "top1_name": "Digital Timer 24 Hour",
+        "score": 0.6643,
+        "semantic": 0.6351,
+        "keyword": 0.3667
+      },
+      {
+        "query": "8 inch combination pliers",
+        "expected_id": "P-0039",
+        "rank": 1,
+        "top1_id": "P-0039",
+        "top1_name": "Combination Pliers 200mm",
+        "score": 0.696,
+        "semantic": 0.6654,
+        "keyword": 0.4
+      },
+      {
+        "query": "two pack epoxy",
+        "expected_id": "P-0056",
+        "rank": 1,
+        "top1_id": "P-0056",
+        "top1_name": "Two Part Epoxy Adhesive",
+        "score": 0.6931,
+        "semantic": 0.5511,
+        "keyword": 0.5333
+      },
+      {
+        "query": "25 mm conduit bend",
+        "expected_id": "P-0059",
+        "rank": 5,
+        "top1_id": "P-0021",
+        "top1_name": "Cable Lug 2.5mm",
+        "score": 0.5167,
+        "semantic": 0.3701,
+        "keyword": 0.3625
+      },
+      {
+        "query": "garden tap half inch",
+        "expected_id": "P-0060",
+        "rank": 1,
+        "top1_id": "P-0060",
+        "top1_name": "Bib Tap 1/2 inch",
+        "score": 0.6522,
+        "semantic": 0.4528,
+        "keyword": 0.5625
+      },
+      {
+        "query": "outdoor ip65 junction box",
+        "expected_id": "0090013",
+        "rank": 1,
+        "top1_id": "0090013",
+        "top1_name": "Weatherproof Enclosure IP65",
+        "score": 0.4497,
+        "semantic": 0.6131,
+        "keyword": 0.25
+      },
+      {
+        "query": "anti fog safety eyewear",
+        "expected_id": "P-0051",
+        "rank": 1,
+        "top1_id": "P-0051",
+        "top1_name": "Safety Goggles Clear",
+        "score": 0.6613,
+        "semantic": 0.5819,
+        "keyword": 0.425
+      },
+      {
+        "query": "wireless door chime",
+        "expected_id": "P-0035",
+        "rank": 1,
+        "top1_id": "P-0035",
+        "top1_name": "Wireless Door Bell",
+        "score": 0.8886,
+        "semantic": 0.7293,
+        "keyword": 0.75
+      },
+      {
+        "query": "earth bar 100 amp",
+        "expected_id": "0090012",
+        "rank": 1,
+        "top1_id": "0090012",
+        "top1_name": "Copper Busbar 100A",
+        "score": 0.4517,
+        "semantic": 0.5962,
+        "keyword": 0.275
+      }
+    ]
+  }
+}

@@ -197,7 +197,11 @@ async def chat(request: ChatRequest) -> ChatResponse:
             config=config,
         )
     except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"Model call failed: {exc}") from exc
+        logger.exception("Chat model call failed")
+        raise HTTPException(
+            status_code=502,
+            detail="The catalog assistant could not complete that request. Please try again.",
+        ) from exc
 
     messages = result.get("messages", [])
     reply = ""
