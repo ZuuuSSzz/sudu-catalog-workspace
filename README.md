@@ -96,7 +96,7 @@ The React UI opens on a browseable **Catalog** tab rather than a chat window. Th
 
 Category navigation lives only in the **Browse by category** tiles. The old duplicate chip row was removed. An agent result set temporarily replaces the tiles and resets the category filter, so a stale category cannot hide the products the agent just found.
 
-The supplied dataset has no image URLs, so product cards use category illustrations and colour coding rather than pretending to show real product photos. The UI says this explicitly. Clicking a card opens the full details dialog; choosing a clarification option opens the **Details** tab, which follows `selected_product` live and includes a quantity stepper and Add button.
+The supplied dataset has no image URLs, so product cards use category illustrations and colour coding rather than pretending to show real product photos. The UI says this explicitly. Clicking a card opens the side inspector; choosing a clarification option opens it automatically, and it follows `selected_product` live with a quantity stepper and Add button.
 
 The **Shortlist** tab has `−` / `+` quantity controls. They call a small UI-only endpoint that writes the computed list back through the same shortlist reducer; at quantity zero the line is removed and the total recalculates.
 

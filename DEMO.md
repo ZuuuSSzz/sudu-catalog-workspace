@@ -25,7 +25,7 @@ Expected behaviour:
 - The assistant presents the tool's numbered choices in the chat, without inventing a different question.
 - Click the **Cable Gland PG16 (P-0018, brass)** card in the catalog (or choose `2` in chat).
 - The assistant calls `get_product_details` for P-0018 and confirms the brass gland, price MYR 1.55, unit PCS.
-- Choosing the numbered option opens the **Details** tab with the full description, stock, quantity stepper and Add button. The catalog card also gets the selected ring.
+- Choosing the numbered option opens a **side inspector inside the Catalog tab** with the full description, stock, quantity stepper and Add button; the product grid stays visible. The catalog card also gets the selected ring.
 
 ## 2. State across turns + merged quantities + batch bonus
 

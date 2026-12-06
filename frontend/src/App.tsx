@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import {
-  ClipboardList,
   LayoutGrid,
   PackageSearch,
   RotateCcw,
@@ -20,12 +19,11 @@ import { CatalogView } from "./components/CatalogView";
 import type { CatalogFocus } from "./components/CatalogView";
 import { ShortlistView } from "./components/ShortlistView";
 import { ChatPanel } from "./components/ChatPanel";
-import { DetailsView } from "./components/DetailsView";
 import { ProductDetailsDialog } from "./components/ProductDetailsDialog";
 import { ShortlistToast, type ShortlistToastData } from "./components/ShortlistToast";
 
 const THREAD_KEY = "sudu_thread_id";
-type View = "catalog" | "details" | "shortlist" | "assistant";
+type View = "catalog" | "shortlist" | "assistant";
 
 function newId() {
   return crypto.randomUUID();
@@ -60,6 +58,7 @@ export default function App() {
   const [details, setDetails] = useState<{ product: Product; onUse?: () => void } | null>(null);
   const [toast, setToast] = useState<ShortlistToastData | null>(null);
   const [shortlistPulse, setShortlistPulse] = useState(false);
+  const [inspectorOpen, setInspectorOpen] = useState(false);
 
   useEffect(() => {
     localStorage.setItem(THREAD_KEY, threadId);
@@ -170,9 +169,15 @@ export default function App() {
 
       if (data.results?.length) {
         setFocus({ ids: data.results.map((product) => product.id), query: text });
-        if (!openDetailsOnSelect) setView("catalog");
+        if (!openDetailsOnSelect) {
+          setView("catalog");
+          setInspectorOpen(false);
+        }
       }
-      if (openDetailsOnSelect && selectedProduct) setView("details");
+      if (openDetailsOnSelect && selectedProduct) {
+        setView("catalog");
+        setInspectorOpen(true);
+      }
     } catch (caught) {
       const detail = caught instanceof Error ? caught.message : "Unexpected error.";
       setError(detail);
@@ -250,6 +255,7 @@ export default function App() {
     setToast(null);
     setShortlistPulse(false);
     setAddingId(null);
+    setInspectorOpen(false);
   }
 
   async function openDetails(product: Product, onUse?: () => void) {
@@ -287,14 +293,8 @@ export default function App() {
     }
   }
 
-  function useCatalogProduct(product: Product) {
-    if (!isDesktop()) setView("assistant");
-    void sendMessage(`Tell me about ${product.name} (${product.id})`);
-  }
-
   const tabs: { id: View; label: string; icon: typeof LayoutGrid; mobileOnly?: boolean }[] = [
     { id: "catalog", label: "Catalog", icon: LayoutGrid },
-    { id: "details", label: "Details", icon: ClipboardList },
     { id: "shortlist", label: "Shortlist", icon: ShoppingCart },
     { id: "assistant", label: "Assistant", icon: Sparkles, mobileOnly: true },
   ];
@@ -363,18 +363,17 @@ export default function App() {
               loading={productsLoading}
               focus={focus}
               selected={selected}
-              onDetails={(product) => void openDetails(product, () => useCatalogProduct(product))}
+              onDetails={(product) => {
+                setSelected(product);
+                setInspectorOpen(true);
+              }}
               onAdd={(product) => void addShortlist(product)}
               addingId={addingId}
+              inspectorProduct={selectedDetails ?? selected}
+              inspectorOpen={inspectorOpen}
+              onInspectorClose={() => setInspectorOpen(false)}
+              onInspectorAdd={(product, quantity) => void addShortlist(product, quantity)}
               onClearFocus={() => setFocus(null)}
-            />
-          )}
-          {view === "details" && (
-            <DetailsView
-              product={selectedDetails ?? selected}
-              onBrowse={() => setView("catalog")}
-              onAdd={(product, quantity) => void addShortlist(product, quantity)}
-              adding={addingId === (selectedDetails ?? selected)?.id}
             />
           )}
           {view === "shortlist" && (

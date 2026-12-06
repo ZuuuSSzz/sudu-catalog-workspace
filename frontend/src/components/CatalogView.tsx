@@ -4,6 +4,7 @@ import type { Product } from "../types";
 import { cn } from "../lib/utils";
 import { Badge } from "./ui/badge";
 import { CatalogCard } from "./CatalogCard";
+import { ProductInspector } from "./ProductInspector";
 import { getCategoryMeta } from "./ProductVisual";
 
 export interface CatalogFocus {
@@ -19,6 +20,10 @@ interface CatalogViewProps {
   onDetails: (product: Product) => void;
   onAdd?: (product: Product) => void;
   addingId?: string | null;
+  inspectorProduct: Product | null;
+  inspectorOpen: boolean;
+  onInspectorClose: () => void;
+  onInspectorAdd: (product: Product, quantity: number) => void;
   onClearFocus: () => void;
 }
 
@@ -30,6 +35,10 @@ export function CatalogView({
   onDetails,
   onAdd,
   addingId,
+  inspectorProduct,
+  inspectorOpen,
+  onInspectorClose,
+  onInspectorAdd,
   onClearFocus,
 }: CatalogViewProps) {
   const [query, setQuery] = useState("");
@@ -90,7 +99,7 @@ export function CatalogView({
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="relative flex h-full min-h-0 flex-col">
       <div className="border-b border-slate-200/70 bg-white/70 px-4 py-5 backdrop-blur-xl lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -142,7 +151,8 @@ export function CatalogView({
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 lg:px-8">
+      <div className="relative min-h-0 flex-1">
+        <div className={cn("h-full min-h-0 overflow-y-auto px-4 py-5 lg:px-8", inspectorOpen && "xl:pr-[388px]")}>
         {!focus && !loading && products.length > 0 && (
           <section className="mb-6">
             <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
@@ -256,6 +266,26 @@ export function CatalogView({
               Clear the filters, or ask the agent in the chat panel to search by a trade term.
             </p>
           </div>
+        )}
+        </div>
+
+        {inspectorOpen && inspectorProduct && (
+          <>
+            <button
+              type="button"
+              aria-label="Close product inspector"
+              className="absolute inset-0 z-10 bg-slate-950/20 xl:hidden"
+              onClick={onInspectorClose}
+            />
+            <aside className="absolute inset-y-0 right-0 z-20 w-full max-w-[380px] border-l border-slate-200 bg-white shadow-2xl">
+              <ProductInspector
+                product={inspectorProduct}
+                onClose={onInspectorClose}
+                onAdd={onInspectorAdd}
+                adding={addingId === inspectorProduct.id}
+              />
+            </aside>
+          </>
         )}
       </div>
     </div>
