@@ -149,6 +149,15 @@ def add_to_shortlist(
     selected = state.get("selected_product") or {}
     if selected.get("id"):
         allowed.add(str(selected["id"]))
+    if replace:
+        current = state.get("shortlist") or []
+        if isinstance(current, dict):
+            current = current.get("items") or []
+        allowed.update(
+            str(item.get("id"))
+            for item in current
+            if isinstance(item, dict) and item.get("id")
+        )
 
     errors: List[str] = []
     entries: List[Dict[str, Any]] = []

@@ -79,6 +79,24 @@ def test_add_batch_and_reducer_merge():
     assert len(result.update["shortlist"]["items"]) == 2
 
 
+def test_replace_can_correct_an_existing_shortlist_line():
+    state = {
+        "last_search_ids": [],
+        "selected_product": None,
+        "shortlist": [{"id": "P-0004", "quantity": 10}],
+    }
+    result = add_to_shortlist.func(
+        items=[{"product_id": "P-0004", "quantity": 7}],
+        state=state,
+        tool_call_id="t11",
+        replace=True,
+    )
+    payload = json.loads(result.update["messages"][0].content)
+    assert payload["status"] == "ok"
+    assert result.update["shortlist"]["action"] == "replace"
+    assert result.update["shortlist"]["items"][0]["quantity"] == 7
+
+
 def test_view_shortlist_handles_empty_and_priced():
     empty = view_shortlist.func(state={"shortlist": []}, tool_call_id="t7")
     assert json.loads(empty.update["messages"][0].content)["status"] == "empty"

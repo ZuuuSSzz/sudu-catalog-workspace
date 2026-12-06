@@ -182,4 +182,4 @@ Search results omit descriptions and keep only `id`, `code`, `name`, `category`,
 - `CatalogService.search(category=...)` ignores its category argument; this project filters results itself and documents the bug in `WRITE-UP.md`.
 - The supplied service's tokenizer splits on hyphens and en dashes, so `WD40 ≠ WD-40` and `6mm ≠ 6.0mm`; the hybrid layer normalises these but the service does not.
 - `agent.invoke` is not usable because `search_products` is async-only; use `ainvoke` (the Streamlit app does).
-- Streamlit keeps conversation state in an `InMemorySaver`; restarting the server clears threads.
+- Streamlit keeps conversation state in an `InMemorySaver`; restarting the server clears threads. The FastAPI dev server has the same limitation, so do not run `uvicorn --reload` while recording the demo or editing files between chat turns; a reload intentionally resets in-memory state.
