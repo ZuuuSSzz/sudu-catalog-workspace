@@ -91,6 +91,8 @@ Design choices required by the brief:
 
 The React UI opens on a browseable **Catalog** tab rather than a chat window. The assistant sits in a right-hand panel; when it returns matches, the Catalog tab switches to that focused result set and highlights the selected product. The **Shortlist** tab shows the reducer-merged quantities and total.
 
+Category navigation lives only in the **Browse by category** tiles. The old duplicate chip row was removed. An agent result set temporarily replaces the tiles and resets the category filter, so a stale category cannot hide the products the agent just found.
+
 The supplied dataset has no image URLs, so product cards use category illustrations and colour coding rather than pretending to show real product photos. The UI says this explicitly. Details open in a dialog with the full description, SKU copy, price and stock.
 
 The **Shortlist** tab has `−` / `+` quantity controls. They call a small UI-only endpoint that writes the computed list back through the same shortlist reducer; at quantity zero the line is removed and the total recalculates.

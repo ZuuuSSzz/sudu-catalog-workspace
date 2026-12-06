@@ -11,7 +11,7 @@ uvicorn api.main:app --host 0.0.0.0 --port 8000
 
 Open http://localhost:8000. (The Streamlit fallback is `streamlit run app/streamlit_app.py`.)
 
-The app opens on the **Catalog** tab; the assistant chat is the right-hand panel. Agent results switch the Catalog tab to the focused match set, and the Shortlist tab shows the reducer-merged lines.
+The app opens on the **Catalog** tab; the assistant chat is the right-hand panel. Agent results switch the Catalog tab to the focused match set, and the Shortlist tab shows the reducer-merged lines. Category navigation is the **Browse by category** tiles only; an agent result set resets the category filter, so a stale category cannot hide a match.
 
 ## 1. Ambiguous search → clarification → selection
 

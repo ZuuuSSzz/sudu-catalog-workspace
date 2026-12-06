@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { PackageSearch, Search, SlidersHorizontal, X } from "lucide-react";
 import type { Product } from "../types";
 import { cn } from "../lib/utils";
@@ -36,6 +36,17 @@ export function CatalogView({
   const [category, setCategory] = useState("All");
   const [sort, setSort] = useState("relevance");
   const [inStock, setInStock] = useState(false);
+
+  // An agent result set is a different mode from browsing a category.
+  // Never let an old category filter hide the products the agent just found.
+  useEffect(() => {
+    if (focus) setCategory("All");
+  }, [focus]);
+
+  function chooseCategory(next: string) {
+    if (focus) onClearFocus();
+    setCategory(next);
+  }
 
   const categories = useMemo(
     () => ["All", ...Array.from(new Set(products.map((p) => p.category))).sort()],
@@ -128,23 +139,6 @@ export function CatalogView({
               className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-teal-300 focus:ring-4 focus:ring-teal-500/10"
             />
           </div>
-          <div className="flex gap-1.5 overflow-x-auto pb-1 xl:max-w-[55%]">
-            {categories.map((item) => (
-              <button
-                key={item}
-                type="button"
-                onClick={() => setCategory(item)}
-                className={cn(
-                  "shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium transition",
-                  category === item
-                    ? "border-slate-900 bg-slate-900 text-white"
-                    : "border-slate-200 bg-white text-slate-600 hover:border-teal-300 hover:text-teal-700"
-                )}
-              >
-                {item}
-              </button>
-            ))}
-          </div>
         </div>
       </div>
 
@@ -162,7 +156,7 @@ export function CatalogView({
               </div>
               <button
                 type="button"
-                onClick={() => setCategory("All")}
+                onClick={() => chooseCategory("All")}
                 className="text-[11px] font-semibold text-teal-700 hover:text-teal-800"
               >
                 View all {products.length}
@@ -179,7 +173,7 @@ export function CatalogView({
                     <button
                       key={item}
                       type="button"
-                      onClick={() => setCategory(active ? "All" : item)}
+                      onClick={() => chooseCategory(active ? "All" : item)}
                       className={cn(
                         "group relative overflow-hidden rounded-2xl bg-gradient-to-br p-3.5 text-left text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md",
                         meta.gradient,
