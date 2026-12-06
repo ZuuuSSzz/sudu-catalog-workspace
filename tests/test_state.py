@@ -1,4 +1,4 @@
-from state.agent_state import add_shortlist_items, replace_list
+from state.agent_state import add_shortlist_items, merge_selected_product, replace_list
 
 
 def test_add_appends_and_sums_quantities():
@@ -42,3 +42,11 @@ def test_replace_list_reducer():
     assert replace_list(["a"], ["b", "c"]) == ["b", "c"]
     assert replace_list(["a"], None) == ["a"]
     assert replace_list(None, "x") == ["x"]
+
+
+def test_selected_product_accepts_concurrent_tool_updates():
+    first = {"id": "P-0004", "name": "Hex Nut M12"}
+    second = {"id": "P-0048", "name": "Safety Helmet"}
+    assert merge_selected_product(None, first) == first
+    assert merge_selected_product(first, second) == second
+    assert merge_selected_product(second, None) is None

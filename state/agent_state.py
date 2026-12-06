@@ -90,9 +90,24 @@ def replace_list(current: Optional[List[str]], update: Any) -> List[str]:
     return [str(item) for item in update]
 
 
+def merge_selected_product(
+    current: Optional[Dict[str, Any]],
+    update: Optional[Dict[str, Any]],
+) -> Optional[Dict[str, Any]]:
+    """Accept concurrent tool updates to the current selection.
+
+    A model may issue two search_products calls in one turn (for example,
+    "nut and safety helmet"). Without a reducer LangGraph rejects the second
+    write to selected_product with INVALID_CONCURRENT_GRAPH_UPDATE.
+    """
+    if update is None:
+        return None
+    return update
+
+
 class AgentState(TypedDict):
     messages: Annotated[list, add_messages]
-    selected_product: Optional[Dict[str, Any]]
+    selected_product: Annotated[Optional[Dict[str, Any]], merge_selected_product]
     shortlist: Annotated[Optional[List[Dict]], add_shortlist_items]
     # Provenance: ids returned by the most recent search. Used by
     # add_to_shortlist to reject ids the agent invented.
