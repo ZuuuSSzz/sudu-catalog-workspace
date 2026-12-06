@@ -77,6 +77,17 @@ export function CatalogView({
     setCategoryGroup(next);
   }
 
+  function toggleCategory(item: string) {
+    if (focus) onClearFocus();
+    const current = new Set(
+      categoryGroup.length ? categoryGroup : category !== "All" ? [category] : []
+    );
+    if (current.has(item)) current.delete(item);
+    else current.add(item);
+    setCategory("All");
+    setCategoryGroup(Array.from(current));
+  }
+
   const categories = useMemo(
     () => ["All", ...Array.from(new Set(products.map((p) => p.category))).sort()],
     [products]
@@ -143,7 +154,7 @@ export function CatalogView({
               <Badge variant="outline">{categories.length - 1} categories</Badge>
             </div>
             <p className="mt-1 text-xs text-slate-500">
-              Browse by category, or ask the assistant to find a product.
+              Pick one or more categories, or ask the assistant to find a product.
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -217,10 +228,7 @@ export function CatalogView({
                     <button
                       key={item}
                       type="button"
-                      onClick={() => {
-                        if (!categoryGroup.length && category === item) chooseCategory("All");
-                        else chooseCategory(item);
-                      }}
+                      onClick={() => toggleCategory(item)}
                       className={cn(
                         "group relative overflow-hidden rounded-2xl bg-gradient-to-br p-3.5 text-left text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md",
                         meta.gradient,
