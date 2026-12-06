@@ -70,6 +70,14 @@ export function CatalogView({
     return counts;
   }, [products]);
 
+  const focusCategories = useMemo(() => {
+    if (!focus) return [];
+    const categories = new Set(
+      products.filter((product) => focus.ids.includes(product.id)).map((product) => product.category)
+    );
+    return Array.from(categories).sort();
+  }, [focus, products]);
+
   const rows = useMemo(() => {
     let result = focus ? products.filter((p) => focus.ids.includes(p.id)) : [...products];
     if (query.trim()) {
@@ -210,13 +218,25 @@ export function CatalogView({
               <span className="font-semibold">Suggested results</span> · {focus.ids.length} matches for{" "}
               <span className="font-medium">“{focus.query}”</span>
             </p>
-            <button
-              type="button"
-              onClick={onClearFocus}
-              className="flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-teal-700 hover:bg-teal-100"
-            >
-              <X className="h-3 w-3" /> Back to full catalog
-            </button>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {focusCategories.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => chooseCategory(item)}
+                  className="rounded-full border border-teal-200 bg-white/70 px-2.5 py-1 text-[10px] font-semibold text-teal-800 transition hover:bg-white"
+                >
+                  All {item} ({categoryCounts.get(item) ?? 0})
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={onClearFocus}
+                className="flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-teal-700 hover:bg-teal-100"
+              >
+                <X className="h-3 w-3" /> Back to full catalog
+              </button>
+            </div>
           </div>
         )}
 
