@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import {
+  ClipboardList,
   LayoutGrid,
   PackageSearch,
   RotateCcw,
@@ -19,11 +20,12 @@ import { CatalogView } from "./components/CatalogView";
 import type { CatalogFocus } from "./components/CatalogView";
 import { ShortlistView } from "./components/ShortlistView";
 import { ChatPanel } from "./components/ChatPanel";
+import { DetailsView } from "./components/DetailsView";
 import { ProductDetailsDialog } from "./components/ProductDetailsDialog";
 import { ShortlistToast, type ShortlistToastData } from "./components/ShortlistToast";
 
 const THREAD_KEY = "sudu_thread_id";
-type View = "catalog" | "shortlist" | "assistant";
+type View = "catalog" | "details" | "shortlist" | "assistant";
 
 function newId() {
   return crypto.randomUUID();
@@ -46,6 +48,7 @@ export default function App() {
   const [productsLoading, setProductsLoading] = useState(true);
   const [messages, setMessages] = useState<ChatMessageType[]>([]);
   const [selected, setSelected] = useState<Product | null>(null);
+  const [selectedDetails, setSelectedDetails] = useState<Product | null>(null);
   const [shortlist, setShortlist] = useState<ShortlistItem[]>([]);
   const [threadId, setThreadId] = useState<string>(initialThreadId);
   const [loading, setLoading] = useState(false);
@@ -88,6 +91,28 @@ export default function App() {
   }, [toast]);
 
   useEffect(() => {
+    if (!selected) {
+      setSelectedDetails(null);
+      return;
+    }
+    setSelectedDetails(selected);
+    let cancelled = false;
+    const controller = new AbortController();
+    fetch(`/api/products/${encodeURIComponent(selected.id)}`, { signal: controller.signal })
+      .then((response) => readJsonResponse<{ product: Product }>(response))
+      .then((data) => {
+        if (!cancelled) setSelectedDetails(data.product);
+      })
+      .catch(() => {
+        // The compact selected row is enough for the first render.
+      });
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [selected?.id]);
+
+  useEffect(() => {
     let cancelled = false;
     fetch("/api/products")
       .then((response) => {
@@ -108,7 +133,7 @@ export default function App() {
     };
   }, []);
 
-  async function sendMessage(raw: string, displayText?: string) {
+  async function sendMessage(raw: string, displayText?: string, openDetailsOnSelect = false) {
     const text = raw.trim();
     if (!text || loading) return;
     setError(null);
@@ -136,7 +161,8 @@ export default function App() {
           status: data.status,
         },
       ]);
-      setSelected(data.selected_product ?? null);
+      const selectedProduct = data.selected_product ?? null;
+      setSelected(selectedProduct);
       setShortlist(data.shortlist ?? []);
 
       const added = data.added_to_shortlist ?? [];
@@ -144,8 +170,9 @@ export default function App() {
 
       if (data.results?.length) {
         setFocus({ ids: data.results.map((product) => product.id), query: text });
-        setView("catalog");
+        if (!openDetailsOnSelect) setView("catalog");
       }
+      if (openDetailsOnSelect && selectedProduct) setView("details");
     } catch (caught) {
       const detail = caught instanceof Error ? caught.message : "Unexpected error.";
       setError(detail);
@@ -185,7 +212,7 @@ export default function App() {
     window.setTimeout(() => setShortlistPulse(false), 2600);
   }
 
-  async function addShortlist(product: Product) {
+  async function addShortlist(product: Product, quantity = 1) {
     if (addingId) return;
     setAddingId(product.id);
     setError(null);
@@ -193,7 +220,7 @@ export default function App() {
       const response = await fetch("/api/shortlist/add", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ thread_id: threadId, product_id: product.id, quantity: 1 }),
+        body: JSON.stringify({ thread_id: threadId, product_id: product.id, quantity }),
       });
       const data = await readJsonResponse<{
         shortlist?: ShortlistItem[];
@@ -214,6 +241,7 @@ export default function App() {
     setThreadId(newId());
     setMessages([]);
     setSelected(null);
+    setSelectedDetails(null);
     setShortlist([]);
     setError(null);
     setFocus(null);
@@ -266,6 +294,7 @@ export default function App() {
 
   const tabs: { id: View; label: string; icon: typeof LayoutGrid; mobileOnly?: boolean }[] = [
     { id: "catalog", label: "Catalog", icon: LayoutGrid },
+    { id: "details", label: "Details", icon: ClipboardList },
     { id: "shortlist", label: "Shortlist", icon: ShoppingCart },
     { id: "assistant", label: "Assistant", icon: Sparkles, mobileOnly: true },
   ];
@@ -340,6 +369,14 @@ export default function App() {
               onClearFocus={() => setFocus(null)}
             />
           )}
+          {view === "details" && (
+            <DetailsView
+              product={selectedDetails ?? selected}
+              onBrowse={() => setView("catalog")}
+              onAdd={(product, quantity) => void addShortlist(product, quantity)}
+              adding={addingId === (selectedDetails ?? selected)?.id}
+            />
+          )}
           {view === "shortlist" && (
             <ShortlistView
               items={shortlist}
@@ -361,7 +398,7 @@ export default function App() {
                 loading={loading}
                 error={error}
                 onSend={(message, display) => void sendMessage(message, display)}
-                onOption={(value, label) => void sendMessage(value, label)}
+                onOption={(value, label) => void sendMessage(value, label, true)}
                 onDetails={(product, onUse) => void openDetails(product, onUse)}
                 onNewChat={newChat}
               />
@@ -375,7 +412,7 @@ export default function App() {
             loading={loading}
             error={error}
             onSend={(message, display) => void sendMessage(message, display)}
-            onOption={(value, label) => void sendMessage(value, label)}
+            onOption={(value, label) => void sendMessage(value, label, true)}
             onDetails={(product, onUse) => void openDetails(product, onUse)}
             onNewChat={newChat}
           />

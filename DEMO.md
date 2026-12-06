@@ -1,6 +1,6 @@
 # Demo script
 
-Record three short sessions against the Streamlit app. Each session starts from **New conversation** so the shortlist and clarification state are clean.
+Record three short sessions against the React/FastAPI app. Each session starts from **New conversation** so the shortlist and clarification state are clean.
 
 Generated transcripts from the live model: [`demo/transcripts.md`](demo/transcripts.md) (rerun with `python scripts/demo_transcripts.py`).
 
@@ -24,7 +24,8 @@ Expected behaviour:
 - `search_products` returns `needs_clarification`; the Catalog tab switches to the five matches and shows the "Agent view" banner.
 - The assistant presents the tool's numbered choices in the chat, without inventing a different question.
 - Click the **Cable Gland PG16 (P-0018, brass)** card in the catalog (or choose `2` in chat).
-- The assistant calls `get_product_details` for P-0018 and confirms the brass gland, price MYR 1.55, unit PCS; the catalog card gets the selected ring.
+- The assistant calls `get_product_details` for P-0018 and confirms the brass gland, price MYR 1.55, unit PCS.
+- Choosing the numbered option opens the **Details** tab with the full description, stock, quantity stepper and Add button. The catalog card also gets the selected ring.
 
 ## 2. State across turns + merged quantities + batch bonus
 
